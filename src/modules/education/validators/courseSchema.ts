@@ -8,6 +8,8 @@ export const courseCategorySchema = z.enum([
   "ContinuingEducation",
 ]);
 
+export const courseFormatSchema = z.enum(["in_person", "online", "hybrid"]);
+
 export const courseInputSchema = z
   .object({
     slug: z
@@ -28,6 +30,7 @@ export const courseInputSchema = z
     highlights: z.array(z.string().trim().min(1).max(200)).min(1).max(12),
     tag: z.string().trim().min(1).max(40),
     instructor: z.string().trim().min(1).max(120),
+    format: courseFormatSchema.default("in_person"),
     published: z.boolean().default(true),
   })
   .refine((v) => v.theoryHours + v.practicalHours > 0, {

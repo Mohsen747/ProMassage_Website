@@ -28,6 +28,7 @@ function toDomain(row: PrismaCourse): Course {
     highlights: row.highlights,
     tag: row.tag,
     instructor: row.instructor,
+    format: row.format,
     published: row.published,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -91,6 +92,7 @@ export async function createCourse(input: CourseInput, createdById: string): Pro
       highlights: input.highlights,
       tag: input.tag,
       instructor: input.instructor,
+      format: input.format,
       published: input.published,
       createdById,
     },
@@ -130,6 +132,7 @@ export async function updateCourse(id: string, input: CourseUpdateInput): Promis
       ...(input.highlights !== undefined ? { highlights: input.highlights } : {}),
       ...(input.tag !== undefined ? { tag: input.tag } : {}),
       ...(input.instructor !== undefined ? { instructor: input.instructor } : {}),
+      ...(input.format !== undefined ? { format: input.format } : {}),
       ...(input.published !== undefined ? { published: input.published } : {}),
     },
   });

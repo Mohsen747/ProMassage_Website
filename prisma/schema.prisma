@@ -132,6 +132,14 @@ enum CourseCategory {
   ContinuingEducation
 }
 
+// Delivery format. Reserved for future Zoom/Google Meet support — the field is
+// set now; no video integration is wired yet.
+enum CourseFormat {
+  in_person
+  online
+  hybrid
+}
+
 model Course {
   id       String         @id @default(cuid())
   slug     String         @unique
@@ -154,7 +162,8 @@ model Course {
   tag           String
   instructor    String
 
-  published Boolean @default(true)
+  format    CourseFormat @default(in_person)
+  published Boolean      @default(true)
 
   createdById String?
   createdBy   User?   @relation("CourseCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)

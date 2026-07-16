@@ -6,6 +6,8 @@ export type CourseCategory =
   | "ProfessionalDiploma"
   | "ContinuingEducation";
 
+export type CourseFormat = "in_person" | "online" | "hybrid";
+
 export interface CourseHours {
   total: number;
   theory: number;
@@ -31,6 +33,7 @@ export interface Course {
   highlights: string[];
   tag: string;
   instructor: string;
+  format: CourseFormat;
   published: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -49,4 +52,5 @@ export interface PublicCourse {
   highlights: string[];
   tag: string;
   instructor: string;
+  format: CourseFormat;
 }

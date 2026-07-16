@@ -6,8 +6,13 @@ import {
   createCourseAction,
   updateCourseAction,
 } from "@/modules/education/server/actions/courseActions";
-import { COURSE_CATEGORY_LABELS, COURSE_CATEGORY_ORDER } from "@/modules/education/constants";
-import type { CourseCategory } from "@/modules/education/types/course";
+import {
+  COURSE_CATEGORY_LABELS,
+  COURSE_CATEGORY_ORDER,
+  COURSE_FORMAT_LABELS,
+  COURSE_FORMAT_ORDER,
+} from "@/modules/education/constants";
+import type { CourseCategory, CourseFormat } from "@/modules/education/types/course";
 import FormAlert from "@/shared/auth/FormAlert";
 import Button from "@/components/ui/Button";
 
@@ -25,6 +30,7 @@ export interface CourseFormValues {
   highlights: string[];
   tag: string;
   instructor: string;
+  format: CourseFormat;
   published: boolean;
 }
 
@@ -54,6 +60,7 @@ const EMPTY: CourseFormValues = {
   highlights: [],
   tag: "",
   instructor: "",
+  format: "in_person",
   published: true,
 };
 
@@ -91,6 +98,7 @@ export default function CourseForm({ mode, courseId, defaults }: CourseFormProps
         .filter(Boolean),
       tag: str("tag"),
       instructor: str("instructor"),
+      format: str("format") as CourseFormat,
       published: data.get("published") === "on",
     };
 
@@ -195,12 +203,27 @@ export default function CourseForm({ mode, courseId, defaults }: CourseFormProps
         </div>
       </fieldset>
 
-      <div>
-        <label htmlFor="instructor" className={labelClass}>
-          Instructor
-        </label>
-        <input id="instructor" name="instructor" type="text" required defaultValue={initial.instructor} className={inputClass} />
-        {err("instructor") ? <span className={fieldErrorClass}>{err("instructor")}</span> : null}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="instructor" className={labelClass}>
+            Instructor
+          </label>
+          <input id="instructor" name="instructor" type="text" required defaultValue={initial.instructor} className={inputClass} />
+          {err("instructor") ? <span className={fieldErrorClass}>{err("instructor")}</span> : null}
+        </div>
+        <div>
+          <label htmlFor="format" className={labelClass}>
+            Format
+          </label>
+          <select id="format" name="format" defaultValue={initial.format} className={inputClass}>
+            {COURSE_FORMAT_ORDER.map((format) => (
+              <option key={format} value={format}>
+                {COURSE_FORMAT_LABELS[format]}
+              </option>
+            ))}
+          </select>
+          {err("format") ? <span className={fieldErrorClass}>{err("format")}</span> : null}
+        </div>
       </div>
 
       <div>

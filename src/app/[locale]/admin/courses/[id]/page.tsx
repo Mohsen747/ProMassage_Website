@@ -38,6 +38,7 @@ export default async function EditCoursePage({ params: { id } }: PageProps) {
     highlights: course.highlights,
     tag: course.tag,
     instructor: course.instructor,
+    format: course.format,
     published: course.published,
   };
 

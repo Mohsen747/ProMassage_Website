@@ -1,4 +1,4 @@
-import type { CourseCategory } from "@/modules/education/types/course";
+import type { CourseCategory, CourseFormat } from "@/modules/education/types/course";
 
 // Public category labels (English). Localized copy still lives in next-intl
 // message bundles; these map DB enum values → display order/labels.
@@ -13,6 +13,16 @@ export const COURSE_CATEGORY_ORDER: CourseCategory[] = [
   "ProfessionalDiploma",
   "ContinuingEducation",
 ];
+
+// Delivery-format labels (admin-only UI is English). Reserved for future
+// Zoom/Google Meet support — no video integration yet.
+export const COURSE_FORMAT_LABELS: Record<CourseFormat, string> = {
+  in_person: "In person",
+  online: "Online",
+  hybrid: "Hybrid",
+};
+
+export const COURSE_FORMAT_ORDER: CourseFormat[] = ["in_person", "online", "hybrid"];
 
 export const DEFAULT_CURRENCY = "CAD";
 
