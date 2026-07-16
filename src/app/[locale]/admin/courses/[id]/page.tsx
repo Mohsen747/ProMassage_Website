@@ -60,7 +60,15 @@ export default async function EditCoursePage({ params: { id } }: PageProps) {
               <StatusBadge label="Unpublished" className="bg-stone-200 text-stone-600" />
             )}
           </div>
-          <CoursePublishToggle courseId={course.id} published={course.published} />
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/admin/courses/${course.id}/intakes`}
+              className="text-sm font-medium text-brand-forest hover:text-brand-700"
+            >
+              Manage intakes →
+            </Link>
+            <CoursePublishToggle courseId={course.id} published={course.published} />
+          </div>
         </div>
       </div>
 

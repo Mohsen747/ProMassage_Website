@@ -84,6 +84,11 @@ export async function countActiveEnrollmentsForIntake(intakeId: string): Promise
   });
 }
 
+/** Count of ALL enrollments (any status) tied to an intake — delete guard. */
+export async function countEnrollmentsForIntake(intakeId: string): Promise<number> {
+  return prisma.enrollment.count({ where: { intakeId } });
+}
+
 export async function updateEnrollmentStatus(
   id: string,
   status: EnrollmentStatus
