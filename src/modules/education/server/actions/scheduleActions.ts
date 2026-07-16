@@ -5,9 +5,11 @@ import { idSchema } from "@/shared/validators/common";
 import * as scheduleService from "@/modules/education/services/scheduleService";
 import type { CourseIntake } from "@/modules/education/types/schedule";
 import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { revalidateAcademy } from "@/modules/education/server/actions/revalidateAcademy";
 import { requireRole } from "@/shared/auth/session";
 
-// Admin intake CRUD (/admin/courses/[id]/intakes).
+// Admin intake CRUD (/admin/courses/[id]/intakes). Admin pages are force-dynamic
+// (admin layout), so only the public academy pages need revalidation.
 
 export async function createIntakeAction(
   courseId: string,
@@ -17,7 +19,11 @@ export async function createIntakeAction(
   return runAction({
     schema: intakeFormSchema,
     input,
-    handler: (form) => scheduleService.createIntake(courseId, form),
+    handler: async (form) => {
+      const intake = await scheduleService.createIntake(courseId, form);
+      revalidateAcademy();
+      return intake;
+    },
   });
 }
 
@@ -29,7 +35,11 @@ export async function updateIntakeAction(
   return runAction({
     schema: intakeFormSchema,
     input,
-    handler: (form) => scheduleService.updateIntake(id, form),
+    handler: async (form) => {
+      const intake = await scheduleService.updateIntake(id, form);
+      revalidateAcademy();
+      return intake;
+    },
   });
 }
 
@@ -40,6 +50,7 @@ export async function deleteIntakeAction(id: string): Promise<ActionResult<{ id:
     input: id,
     handler: async (intakeId) => {
       await scheduleService.deleteIntake(intakeId);
+      revalidateAcademy();
       return { id: intakeId };
     },
   });

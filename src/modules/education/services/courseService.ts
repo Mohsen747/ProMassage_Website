@@ -40,6 +40,11 @@ export async function getPublishedSlugs(): Promise<string[]> {
   return courseRepository.findPublishedSlugs();
 }
 
+/** Count of published courses (public program-count stats). */
+export async function countPublicCourses(): Promise<number> {
+  return courseRepository.countCourses(true);
+}
+
 /** Pure aggregation over an already-fetched list (no extra DB round-trip). */
 export function getPublicCourseStats(courses: PublicCourse[]): CourseStats {
   if (courses.length === 0) return { count: 0, minHours: 0, maxHours: 0 };

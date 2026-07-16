@@ -5,6 +5,7 @@ import { courseInputSchema, courseUpdateSchema } from "@/modules/education/valid
 import * as courseService from "@/modules/education/services/courseService";
 import type { Course } from "@/modules/education/types/course";
 import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { revalidateAcademy } from "@/modules/education/server/actions/revalidateAcademy";
 import { requireRole } from "@/shared/auth/session";
 
 // Admin course CMS actions (/admin/courses/new, /admin/courses/[id]).
@@ -16,7 +17,11 @@ export async function createCourseAction(input: unknown): Promise<ActionResult<C
   return runAction({
     schema: courseInputSchema,
     input,
-    handler: (data) => courseService.createCourse(data, admin.id),
+    handler: async (data) => {
+      const course = await courseService.createCourse(data, admin.id);
+      revalidateAcademy();
+      return course;
+    },
   });
 }
 
@@ -25,7 +30,11 @@ export async function updateCourseAction(id: string, input: unknown): Promise<Ac
   return runAction({
     schema: courseUpdateSchema,
     input,
-    handler: (data) => courseService.updateCourse(id, data),
+    handler: async (data) => {
+      const course = await courseService.updateCourse(id, data);
+      revalidateAcademy();
+      return course;
+    },
   });
 }
 
@@ -40,7 +49,11 @@ export async function setCoursePublishedAction(
   return runAction({
     schema: setPublishedSchema,
     input: { published },
-    handler: ({ published: next }) => courseService.setCoursePublished(id, next),
+    handler: async ({ published: next }) => {
+      const course = await courseService.setCoursePublished(id, next);
+      revalidateAcademy();
+      return course;
+    },
   });
 }
 
@@ -51,6 +64,7 @@ export async function deleteCourseAction(id: string): Promise<ActionResult<{ id:
     input: id,
     handler: async (courseId) => {
       await courseService.deleteCourse(courseId);
+      revalidateAcademy();
       return { id: courseId };
     },
   });

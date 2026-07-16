@@ -6,7 +6,7 @@ import AcademyPageHeader from "@/components/layout/AcademyPageHeader";
 import AcademySubNav from "@/components/layout/AcademySubNav";
 import FaqAccordion from "@/components/sections/FaqAccordion";
 import { siteConfig } from "@/config/site";
-import { getProgramStats } from "@/data/programs";
+import { countPublicCourses } from "@/modules/education/services/courseService";
 
 export async function generateMetadata({
   params: { locale },
@@ -23,7 +23,7 @@ export async function generateMetadata({
 export default async function EnrollPage() {
   const t = await getTranslations("enroll");
   const format = await getFormatter();
-  const programCount = format.number(getProgramStats().count);
+  const programCount = format.number(await countPublicCourses());
 
   const steps = (t.raw("steps") as Array<{
     number: string;
