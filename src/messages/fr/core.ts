@@ -194,9 +194,11 @@ const core = {
       heading: "Soyez notifié à l'ouverture des inscriptions",
       name: "Nom",
       email: "Courriel",
+      phone: "Téléphone",
       course: "Cours souhaité",
       coursePlaceholder: "Choisissez un cours",
       submit: "Rejoindre la liste",
+      submitting: "Envoi…",
       success: "Merci ! Nous vous contacterons bientôt.",
     },
     cta: {

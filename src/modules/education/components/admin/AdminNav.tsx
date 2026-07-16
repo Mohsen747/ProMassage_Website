@@ -12,6 +12,8 @@ const LINKS = [
   { href: "/admin/students", label: "Students" },
   { href: "/admin/enrollments", label: "Enrollments" },
   { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/waitlist", label: "Waitlist" },
+  { href: "/admin/messages", label: "Messages" },
 ] as const;
 
 export default function AdminNav() {

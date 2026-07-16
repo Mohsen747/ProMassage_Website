@@ -165,6 +165,7 @@ model Course {
   intakes      CourseIntake[]
   enrollments  Enrollment[]
   certificates Certificate[]
+  waitlist     Waitlist[]
 
   @@index([category])
   @@index([published])
@@ -381,4 +382,67 @@ model Certificate {
 
   @@index([studentId])
   @@index([courseId])
+}
+
+// ---------------------------------------------------------------------------
+// Waitlist: a public expression of interest in a program (Education module).
+// Saved even when no Course rows exist yet — `programSlug` (a static program
+// reference) always captures the interest; `courseId` optionally links a real
+// DB course once one exists. May later trigger a notification when a course opens.
+// ---------------------------------------------------------------------------
+
+enum WaitlistStatus {
+  pending
+  contacted
+  enrolled
+}
+
+model Waitlist {
+  id    String @id @default(cuid())
+  name  String
+  email String
+  phone String
+
+  // Static program slug chosen in the form (source of truth even with 0 courses).
+  programSlug String?
+  // Optional link to a real Course, kept nullable so entries always save.
+  courseId    String?
+  course      Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  status WaitlistStatus @default(pending)
+  notes  String?        @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([courseId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// ContactMessage: a general contact-form submission. SHARED, not education —
+// the clinic-side /contact form writes it and the admin panel reads it, so it
+// lives across the module boundary via shared/ (CONTRIBUTING.md §15). Purely
+// manual admin follow-up (no automated email).
+// ---------------------------------------------------------------------------
+
+enum ContactMessageStatus {
+  new
+  read
+  responded
+}
+
+model ContactMessage {
+  id      String @id @default(cuid())
+  name    String
+  email   String
+  phone   String
+  message String @db.Text
+
+  status ContactMessageStatus @default(new)
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
 }

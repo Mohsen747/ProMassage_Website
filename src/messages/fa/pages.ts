@@ -307,6 +307,7 @@ const contactForm = {
   phonePlaceholder: "(514) 000-0000",
   messagePlaceholder: "چطور می‌توانیم کمک کنیم؟",
   submit: "ارسال پیام",
+  submitting: "در حال ارسال…",
 } as const;
 
 const pagesMessages = { enroll, programs, programDetail, services, about, contact, faqMeta, contactForm };

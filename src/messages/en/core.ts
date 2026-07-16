@@ -193,9 +193,11 @@ const core = {
       heading: "Get notified when enrollment opens",
       name: "Name",
       email: "Email",
+      phone: "Phone",
       course: "Course of interest",
       coursePlaceholder: "Select a course",
       submit: "Join Waitlist",
+      submitting: "Submitting…",
       success: "Thank you! We will be in touch soon.",
     },
     cta: {
