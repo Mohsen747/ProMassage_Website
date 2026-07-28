@@ -2,7 +2,8 @@ import { randomBytes, createHash } from "node:crypto";
 import * as studentRepository from "@/modules/education/repositories/studentRepository";
 import * as passwordResetRepository from "@/modules/education/repositories/passwordResetRepository";
 import { hashPassword } from "@/shared/auth/password";
-import { sendPasswordResetEmail, type SendEmailResult } from "@/shared/email/resend";
+import { sendPasswordResetEmail } from "@/modules/marketing/services/emailService";
+import type { SendEmailResult } from "@/modules/marketing/types/email";
 import { EducationError } from "@/modules/education/constants/errors";
 import type { ResetPasswordInput } from "@/modules/education/validators/studentSchema";
 

@@ -1,68 +1,21 @@
-import { Resend } from "resend";
+import type { EmailContent, PasswordResetEmailArgs } from "@/modules/marketing/types/email";
 
-// Transactional email via Resend. Shared infra (not education-specific): the
-// client is created lazily so importing this module never requires the API key
-// at build time — only actually sending does. `EMAIL_FROM` is the verified
-// sender (e.g. onboarding@resend.dev in dev).
+// Password reset email template. Pure rendering — no provider, no I/O — so the
+// markup can be asserted in tests without sending anything.
 
-let client: Resend | null = null;
+type PasswordResetTemplateArgs = Omit<PasswordResetEmailArgs, "to">;
 
-function getClient(): Resend {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not set — cannot send email.");
-  }
-  client ??= new Resend(apiKey);
-  return client;
-}
-
-function getFrom(): string {
-  const from = process.env.EMAIL_FROM;
-  if (!from) {
-    throw new Error("EMAIL_FROM is not set — cannot send email.");
-  }
-  return from;
-}
-
-export interface SendEmailResult {
-  id: string;
-}
-
-interface PasswordResetEmailArgs {
-  to: string;
-  firstName: string;
-  resetUrl: string;
-}
-
-export async function sendPasswordResetEmail({
-  to,
+export function renderPasswordResetEmail({
   firstName,
   resetUrl,
-}: PasswordResetEmailArgs): Promise<SendEmailResult> {
-  const { data, error } = await getClient().emails.send({
-    from: getFrom(),
-    to,
+}: PasswordResetTemplateArgs): EmailContent {
+  return {
     subject: "Reset your ProMassage Academy password",
     html: passwordResetHtml({ firstName, resetUrl }),
-  });
-
-  if (error) {
-    // Surface Resend's error so callers/tests can see exactly what failed.
-    throw new Error(`Resend send failed: ${error.name} — ${error.message}`);
-  }
-  if (!data) {
-    throw new Error("Resend send returned no data.");
-  }
-  return { id: data.id };
+  };
 }
 
-function passwordResetHtml({
-  firstName,
-  resetUrl,
-}: {
-  firstName: string;
-  resetUrl: string;
-}): string {
+function passwordResetHtml({ firstName, resetUrl }: PasswordResetTemplateArgs): string {
   const greeting = firstName ? `Hi ${escapeHtml(firstName)},` : "Hi,";
   return `
   <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1c1917;">
