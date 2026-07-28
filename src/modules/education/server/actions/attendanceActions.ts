@@ -2,7 +2,7 @@
 
 import { markAttendanceSchema } from "@/modules/education/validators/attendanceSchema";
 import * as attendanceService from "@/modules/education/services/attendanceService";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 
 // Admin marks a whole session's attendance (/admin/attendance).

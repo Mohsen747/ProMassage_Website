@@ -1,6 +1,6 @@
-import type { WaitlistEntry, WaitlistStatus } from "@/modules/education/types/waitlist";
-import type { WaitlistFormInput } from "@/modules/education/validators/waitlistSchema";
-import * as waitlistRepository from "@/modules/education/repositories/waitlistRepository";
+import type { WaitlistEntry, WaitlistStatus } from "@/modules/crm/types/waitlist";
+import type { WaitlistFormInput } from "@/modules/crm/validators/waitlistSchema";
+import * as waitlistRepository from "@/modules/crm/repositories/waitlistRepository";
 
 // Waitlist business logic. A submission ALWAYS persists — there is no course
 // lookup on the write path, so an empty courses table can never block it.

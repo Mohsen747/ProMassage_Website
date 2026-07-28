@@ -4,7 +4,7 @@ import { z } from "zod";
 import { courseInputSchema, courseUpdateSchema } from "@/modules/education/validators/courseSchema";
 import * as courseService from "@/modules/education/services/courseService";
 import type { Course } from "@/modules/education/types/course";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { revalidateAcademy } from "@/modules/education/server/actions/revalidateAcademy";
 import { requireRole } from "@/shared/auth/session";
 

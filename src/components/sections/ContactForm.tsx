@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
-import { submitContactMessageAction } from "@/shared/contact/contactActions";
+import { submitContactMessageAction } from "@/modules/crm/server/actions/contactActions";
 
 const inputClass =
   "w-full px-4 py-3 bg-white border border-stone-300 rounded-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition";

@@ -4,7 +4,7 @@ import { enrollmentFormSchema } from "@/modules/education/validators/enrollmentS
 import * as enrollmentService from "@/modules/education/services/enrollmentService";
 import * as studentService from "@/modules/education/services/studentService";
 import type { Enrollment } from "@/modules/education/types/enrollment";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole, requireUser } from "@/shared/auth/session";
 
 // Server action for the public enrollment form (/academy/enroll/[slug]).

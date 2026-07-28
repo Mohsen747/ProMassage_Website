@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { updateWaitlistStatusAction } from "@/modules/education/server/actions/waitlistActions";
-import type { WaitlistStatus } from "@/modules/education/types/waitlist";
+import { updateWaitlistStatusAction } from "@/modules/crm/server/actions/waitlistActions";
+import type { WaitlistStatus } from "@/modules/crm/types/waitlist";
 
 interface WaitlistStatusSelectProps {
   id: string;

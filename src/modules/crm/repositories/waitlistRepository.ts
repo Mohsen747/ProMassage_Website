@@ -1,6 +1,6 @@
 import { prisma } from "@/shared/db/prismaClient";
 import type { Waitlist as PrismaWaitlist } from "@prisma/client";
-import type { WaitlistEntry, WaitlistStatus } from "@/modules/education/types/waitlist";
+import type { WaitlistEntry, WaitlistStatus } from "@/modules/crm/types/waitlist";
 
 export interface CreateWaitlistData {
   name: string;

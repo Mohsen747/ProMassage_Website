@@ -9,7 +9,7 @@ import {
 import * as studentService from "@/modules/education/services/studentService";
 import * as passwordResetService from "@/modules/education/services/passwordResetService";
 import type { Student } from "@/modules/education/types/student";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireUser } from "@/shared/auth/session";
 
 // Shared auth actions (/signup, /account/profile). Login itself is handled by

@@ -4,7 +4,7 @@ import { intakeFormSchema } from "@/modules/education/validators/intakeSchema";
 import { idSchema } from "@/shared/validators/common";
 import * as scheduleService from "@/modules/education/services/scheduleService";
 import type { CourseIntake } from "@/modules/education/types/schedule";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { revalidateAcademy } from "@/modules/education/server/actions/revalidateAcademy";
 import { requireRole } from "@/shared/auth/session";
 

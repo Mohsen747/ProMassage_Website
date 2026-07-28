@@ -1,11 +1,14 @@
 "use server";
 
-import { waitlistFormSchema, waitlistStatusSchema } from "@/modules/education/validators/waitlistSchema";
-import * as waitlistService from "@/modules/education/services/waitlistService";
-import type { WaitlistEntry } from "@/modules/education/types/waitlist";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
-import { requireRole } from "@/shared/auth/session";
 import { revalidatePath } from "next/cache";
+import {
+  waitlistFormSchema,
+  waitlistStatusSchema,
+} from "@/modules/crm/validators/waitlistSchema";
+import * as waitlistService from "@/modules/crm/services/waitlistService";
+import type { WaitlistEntry } from "@/modules/crm/types/waitlist";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
+import { requireRole } from "@/shared/auth/session";
 
 // Public waitlist submission (/academy/schedule) + admin status update.
 

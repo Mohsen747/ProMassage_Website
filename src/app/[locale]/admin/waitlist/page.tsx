@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/shared/auth/session";
-import * as waitlistService from "@/modules/education/services/waitlistService";
-import WaitlistStatusSelect from "@/modules/education/components/admin/WaitlistStatusSelect";
+import * as waitlistService from "@/modules/crm/services/waitlistService";
+import WaitlistStatusSelect from "@/modules/crm/components/admin/WaitlistStatusSelect";
 import { formatDate } from "@/modules/education/components/account/statusMeta";
 import { programs } from "@/data/programs";
 

@@ -3,7 +3,7 @@
 import { issueCertificateSchema, revokeCertificateSchema } from "@/modules/education/validators/certificateSchema";
 import * as certificateService from "@/modules/education/services/certificateService";
 import type { Certificate } from "@/modules/education/types/certificate";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 
 // Admin certificate integration point (/admin/certificates). The "Issue" button

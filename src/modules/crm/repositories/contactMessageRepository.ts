@@ -1,6 +1,6 @@
 import { prisma } from "@/shared/db/prismaClient";
 import type { ContactMessage as PrismaContactMessage } from "@prisma/client";
-import type { ContactMessage, ContactMessageStatus } from "@/shared/contact/types";
+import type { ContactMessage, ContactMessageStatus } from "@/modules/crm/types/contactMessage";
 
 export interface CreateContactMessageData {
   name: string;

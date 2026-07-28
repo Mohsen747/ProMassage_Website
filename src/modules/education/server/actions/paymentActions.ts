@@ -3,7 +3,7 @@
 import { manualPaymentSchema, startPaymentSchema } from "@/modules/education/validators/paymentSchema";
 import * as paymentService from "@/modules/education/services/paymentService";
 import type { Payment } from "@/modules/education/types/payment";
-import { runAction, type ActionResult } from "@/modules/education/server/actions/actionResult";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole, requireUser } from "@/shared/auth/session";
 import { getSiteUrl } from "@/lib/siteUrl";
 

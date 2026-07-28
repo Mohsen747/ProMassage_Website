@@ -1,6 +1,6 @@
-import type { ContactMessage, ContactMessageStatus } from "@/shared/contact/types";
-import type { ContactMessageFormInput } from "@/shared/contact/contactMessageSchema";
-import * as contactMessageRepository from "@/shared/contact/contactMessageRepository";
+import type { ContactMessage, ContactMessageStatus } from "@/modules/crm/types/contactMessage";
+import type { ContactMessageFormInput } from "@/modules/crm/validators/contactMessageSchema";
+import * as contactMessageRepository from "@/modules/crm/repositories/contactMessageRepository";
 
 // Contact-message logic. Purely a persisted inbox — no automated email is sent;
 // the admin replies manually from their own email using the shown address/phone.

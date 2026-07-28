@@ -1,12 +1,13 @@
+import { AppError } from "@/shared/errors/appError";
+
 // Typed domain errors for the Education module. Services throw these; server
 // actions catch them and map to user-facing results (CONTRIBUTING.md §11).
+// Extends the shared `AppError` so `runAction` (now in shared/) can recognize
+// them without importing anything from this module.
 
-export class EducationError extends Error {
-  constructor(
-    message: string,
-    public readonly code: string
-  ) {
-    super(message);
+export class EducationError extends AppError {
+  constructor(message: string, code: string) {
+    super(message, code);
     this.name = "EducationError";
   }
 }

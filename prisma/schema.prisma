@@ -393,11 +393,24 @@ model Certificate {
   @@index([courseId])
 }
 
+// ===========================================================================
+// CRM MODULE — src/modules/crm/
+//
+// Everything below this marker belongs to the CRM module (lead capture and the
+// manual follow-up inbox): `Waitlist` and `ContactMessage`. They stay in this
+// single schema file (one Prisma datasource), so this banner is the grouping
+// boundary. All other models above belong to the Education module.
+// ===========================================================================
+
 // ---------------------------------------------------------------------------
-// Waitlist: a public expression of interest in a program (Education module).
+// Waitlist: a public expression of interest in a program.
 // Saved even when no Course rows exist yet — `programSlug` (a static program
 // reference) always captures the interest; `courseId` optionally links a real
 // DB course once one exists. May later trigger a notification when a course opens.
+//
+// NOTE: `courseId` is the one FK crossing into the Education module. It is a
+// DB-level relation only — CRM code never joins to Course, so the modules stay
+// decoupled in TypeScript (see src/modules/crm/README.md → Boundary).
 // ---------------------------------------------------------------------------
 
 enum WaitlistStatus {
@@ -429,10 +442,10 @@ model Waitlist {
 }
 
 // ---------------------------------------------------------------------------
-// ContactMessage: a general contact-form submission. SHARED, not education —
-// the clinic-side /contact form writes it and the admin panel reads it, so it
-// lives across the module boundary via shared/ (CONTRIBUTING.md §15). Purely
-// manual admin follow-up (no automated email).
+// ContactMessage: a general contact-form submission. The public /contact form
+// writes it and the admin panel reads it; both go through the CRM module's
+// service layer (it moved out of shared/ when CRM was extracted). Purely manual
+// admin follow-up (no automated email).
 // ---------------------------------------------------------------------------
 
 enum ContactMessageStatus {

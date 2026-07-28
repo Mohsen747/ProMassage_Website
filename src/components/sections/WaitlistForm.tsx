@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { submitWaitlistAction } from "@/modules/education/server/actions/waitlistActions";
+import { submitWaitlistAction } from "@/modules/crm/server/actions/waitlistActions";
 
 interface WaitlistFormProps {
   programs: Array<{ slug: string; name: string }>;

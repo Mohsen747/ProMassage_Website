@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { updateContactMessageStatusAction } from "@/shared/contact/contactActions";
-import type { ContactMessageStatus } from "@/shared/contact/types";
+import { updateContactMessageStatusAction } from "@/modules/crm/server/actions/contactActions";
+import type { ContactMessageStatus } from "@/modules/crm/types/contactMessage";
 
 interface ContactMessageStatusSelectProps {
   id: string;
