@@ -6,7 +6,7 @@ import type {
 } from "@/modules/marketing/types/email";
 
 // The Marketing module's outbound-email API. Other modules call these functions
-// and never touch a template or the transport directly — same rule the education
+// and never touch a template or the transport directly — same rule the academy
 // module applies to its repositories.
 
 export async function sendPasswordResetEmail({

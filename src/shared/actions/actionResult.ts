@@ -4,7 +4,7 @@ import { AppError } from "@/shared/errors/appError";
 // Shared discriminated-union result type for every server action, plus a helper
 // that runs a validated handler inside a single try/catch (CONTRIBUTING.md §11).
 //
-// Lives in `shared/` because more than one module's actions use it (education,
+// Lives in `shared/` because more than one module's actions use it (academy,
 // crm). It deliberately knows nothing about any module's domain — it catches the
 // module-agnostic `AppError` base class, so a module's own error subclass keeps
 // working without this file importing that module.

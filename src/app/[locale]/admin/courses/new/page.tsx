@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import CourseForm from "@/modules/education/components/admin/CourseForm";
+import CourseForm from "@/modules/academy/components/admin/CourseForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "New course · Admin" };

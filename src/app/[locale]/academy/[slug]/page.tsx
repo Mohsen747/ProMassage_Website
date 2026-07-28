@@ -11,7 +11,7 @@ import { routing } from "@/i18n/routing";
 import {
   findPublicCourseBySlug,
   getPublishedSlugs,
-} from "@/modules/education/services/courseService";
+} from "@/modules/academy/services/courseService";
 
 type PageProps = {
   params: { locale: string; slug: string };

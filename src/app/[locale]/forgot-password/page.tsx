@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import AuthCard from "@/shared/auth/AuthCard";
-import ForgotPasswordForm from "@/modules/education/components/ForgotPasswordForm";
+import ForgotPasswordForm from "@/modules/academy/components/ForgotPasswordForm";
 
 // Static shell + a client form that posts to a server action. No per-request
 // data is rendered here, so this page can be statically generated.

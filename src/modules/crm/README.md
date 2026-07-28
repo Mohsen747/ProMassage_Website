@@ -7,13 +7,13 @@ details enter the system:
 - **`ContactMessage`** — the public `/contact` form, worked in `/admin/messages`
 
 Assembled from two previously split locations: `Waitlist` logic lived inside
-`modules/education/`, `ContactMessage` logic lived in `shared/contact/`. Both are
+`modules/academy/`, `ContactMessage` logic lived in `shared/contact/`. Both are
 lead records with the same shape (name / email / phone / status), so they now sit
 in one module.
 
 ## Layering
 
-Mirrors `modules/education/` exactly:
+Mirrors `modules/academy/` exactly:
 
 ```
 page or form component
@@ -35,11 +35,11 @@ Prisma, and the framework. It therefore qualifies for the §15 leaf-module
 exception, on the same terms as `modules/marketing/`: any module may import CRM
 directly, and CRM must never import a consumer back.
 
-One caveat: `Waitlist.courseId` is a nullable FK to the Education module's
+One caveat: `Waitlist.courseId` is a nullable FK to the Academy module's
 `Course` table. That relation exists **only at the database level** — no CRM code
 reads or joins it, and `WaitlistEntry.courseId` is carried as a plain
 `string | null`. If CRM ever needs real course data, that lookup belongs to the
-caller or to `shared/`, not to a `modules/crm → modules/education` import.
+caller or to `shared/`, not to a `modules/crm → modules/academy` import.
 
 ## Contents
 

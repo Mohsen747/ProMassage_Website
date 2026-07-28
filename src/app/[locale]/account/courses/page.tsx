@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/shared/auth/session";
-import * as enrollmentService from "@/modules/education/services/enrollmentService";
-import { listPublicCourses } from "@/modules/education/services/courseService";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import { ENROLLMENT_STATUS_META, formatDate } from "@/modules/education/components/account/statusMeta";
+import * as enrollmentService from "@/modules/academy/services/enrollmentService";
+import { listPublicCourses } from "@/modules/academy/services/courseService";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import { ENROLLMENT_STATUS_META, formatDate } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My Courses" };

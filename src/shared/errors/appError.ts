@@ -3,8 +3,8 @@
 // a bug) is treated as internal and replaced with a generic message so nothing
 // leaks (CONTRIBUTING.md §11).
 //
-// Modules subclass this with their own namespaced error — e.g. `EducationError`
-// in `modules/education/constants/errors.ts`.
+// Modules subclass this with their own namespaced error — e.g. `AcademyError`
+// in `modules/academy/constants/errors.ts`.
 
 export class AppError extends Error {
   constructor(

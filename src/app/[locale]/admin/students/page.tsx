@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as studentService from "@/modules/education/services/studentService";
-import { formatDate } from "@/modules/education/components/account/statusMeta";
+import * as studentService from "@/modules/academy/services/studentService";
+import { formatDate } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Students · Admin" };

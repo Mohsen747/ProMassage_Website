@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/shared/auth/session";
-import * as certificateService from "@/modules/education/services/certificateService";
-import { listAllCourses } from "@/modules/education/services/courseService";
-import { formatDate } from "@/modules/education/components/account/statusMeta";
+import * as certificateService from "@/modules/academy/services/certificateService";
+import { listAllCourses } from "@/modules/academy/services/courseService";
+import { formatDate } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My Certificates" };

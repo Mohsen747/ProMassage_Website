@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/shared/auth/session";
 import * as contactMessageService from "@/modules/crm/services/contactMessageService";
 import ContactMessageStatusSelect from "@/modules/crm/components/admin/ContactMessageStatusSelect";
-import { formatDate } from "@/modules/education/components/account/statusMeta";
+import { formatDate } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Messages · Admin" };

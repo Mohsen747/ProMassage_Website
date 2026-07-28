@@ -17,16 +17,16 @@ caller (service/action)
 
 There is no `repositories/` layer: nothing here is persisted. If email logs or
 campaign records are added later, they slot in under `services/` exactly as the
-education module's repositories do.
+academy module's repositories do.
 
-Same containment rule the education module applies to Square: **nothing outside
+Same containment rule the academy module applies to Square: **nothing outside
 `server/email/` imports the `resend` package**, so swapping providers is a
 single-file change.
 
 ## Boundary
 
 This module is a **leaf dependency** — other modules call into it, it calls into
-none of them (CONTRIBUTING.md §15). `modules/education` uses it for password
+none of them (CONTRIBUTING.md §15). `modules/academy` uses it for password
 reset email; that direction is one-way and must stay that way.
 
 ## Contents

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import AccountNav from "@/modules/education/components/account/AccountNav";
+import AccountNav from "@/modules/academy/components/account/AccountNav";
 
 // The whole /account subtree is per-user (session-derived), so force dynamic
 // rendering at the segment root. Setting it here (in addition to each page)

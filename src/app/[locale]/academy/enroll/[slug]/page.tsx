@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import AcademyPageHeader from "@/components/layout/AcademyPageHeader";
-import EnrollForm from "@/modules/education/components/EnrollForm";
+import EnrollForm from "@/modules/academy/components/EnrollForm";
 import { getServerSession } from "@/shared/auth/session";
-import { findPublicCourseBySlug } from "@/modules/education/services/courseService";
+import { findPublicCourseBySlug } from "@/modules/academy/services/courseService";
 
 // Public enrollment page. Enrolling requires an account (the enrollment is tied
 // to a student record for attendance/certificates), so this page gates on the

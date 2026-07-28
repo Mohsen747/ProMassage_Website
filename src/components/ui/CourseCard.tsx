@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { PublicCourse } from "@/modules/education/types/course";
+import type { PublicCourse } from "@/modules/academy/types/course";
 
 type CourseCardProps = {
   course: PublicCourse;

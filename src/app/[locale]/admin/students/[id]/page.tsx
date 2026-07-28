@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as studentService from "@/modules/education/services/studentService";
-import * as enrollmentService from "@/modules/education/services/enrollmentService";
-import * as paymentService from "@/modules/education/services/paymentService";
-import * as certificateService from "@/modules/education/services/certificateService";
-import * as attendanceService from "@/modules/education/services/attendanceService";
-import { listAllCourses } from "@/modules/education/services/courseService";
-import { NotFoundError } from "@/modules/education/constants/errors";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import CertificateCell from "@/modules/education/components/admin/CertificateCell";
+import * as studentService from "@/modules/academy/services/studentService";
+import * as enrollmentService from "@/modules/academy/services/enrollmentService";
+import * as paymentService from "@/modules/academy/services/paymentService";
+import * as certificateService from "@/modules/academy/services/certificateService";
+import * as attendanceService from "@/modules/academy/services/attendanceService";
+import { listAllCourses } from "@/modules/academy/services/courseService";
+import { NotFoundError } from "@/modules/academy/constants/errors";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import CertificateCell from "@/modules/academy/components/admin/CertificateCell";
 import {
   ENROLLMENT_STATUS_META,
   PAYMENT_STATUS_META,
   formatDate,
   formatMoney,
-} from "@/modules/education/components/account/statusMeta";
+} from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Student · Admin" };

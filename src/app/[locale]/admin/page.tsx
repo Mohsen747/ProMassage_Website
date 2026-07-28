@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as adminStatsService from "@/modules/education/services/adminStatsService";
-import { formatMoney } from "@/modules/education/components/account/statusMeta";
+import * as adminStatsService from "@/modules/academy/services/adminStatsService";
+import { formatMoney } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin dashboard" };

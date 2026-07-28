@@ -1,6 +1,6 @@
 import { prisma } from "@/shared/db/prismaClient";
 import { programs, CATEGORIES } from "@/data/programs";
-import type { CourseCategory } from "@/modules/education/types/course";
+import type { CourseCategory } from "@/modules/academy/types/course";
 
 // One-time migration: the 15 real course records currently hard-coded in
 // src/data/programs.ts → the Course table. Run with `npx prisma db seed`.

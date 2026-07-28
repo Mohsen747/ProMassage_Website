@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import { listAllCourses } from "@/modules/education/services/courseService";
-import { COURSE_CATEGORY_LABELS } from "@/modules/education/constants";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
+import { listAllCourses } from "@/modules/academy/services/courseService";
+import { COURSE_CATEGORY_LABELS } from "@/modules/academy/constants";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
 import Button from "@/components/ui/Button";
 
 export const dynamic = "force-dynamic";

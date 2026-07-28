@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as paymentService from "@/modules/education/services/paymentService";
-import * as enrollmentService from "@/modules/education/services/enrollmentService";
-import * as studentService from "@/modules/education/services/studentService";
-import { listAllCourses } from "@/modules/education/services/courseService";
-import type { PaymentStatus } from "@/modules/education/types/payment";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
+import * as paymentService from "@/modules/academy/services/paymentService";
+import * as enrollmentService from "@/modules/academy/services/enrollmentService";
+import * as studentService from "@/modules/academy/services/studentService";
+import { listAllCourses } from "@/modules/academy/services/courseService";
+import type { PaymentStatus } from "@/modules/academy/types/payment";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
 import {
   PAYMENT_STATUS_META,
   formatDate,
   formatMoney,
-} from "@/modules/education/components/account/statusMeta";
+} from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payments · Admin" };

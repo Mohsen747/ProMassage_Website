@@ -1,7 +1,7 @@
-// ProMassage — Academy (Education) database schema
+// ProMassage — Academy database schema
 // ORM: Prisma · Datasource: PostgreSQL
 //
-// SCOPE: This schema models ONLY the Education/Academy module. The Clinic module
+// SCOPE: This schema models ONLY the Academy module. The Clinic module
 // (massage services, booking) is external — it connects to JaneApp and has no
 // database presence here. Keep these worlds separate (CONTRIBUTING.md §15).
 //
@@ -399,7 +399,7 @@ model Certificate {
 // Everything below this marker belongs to the CRM module (lead capture and the
 // manual follow-up inbox): `Waitlist` and `ContactMessage`. They stay in this
 // single schema file (one Prisma datasource), so this banner is the grouping
-// boundary. All other models above belong to the Education module.
+// boundary. All other models above belong to the Academy module.
 // ===========================================================================
 
 // ---------------------------------------------------------------------------
@@ -408,7 +408,7 @@ model Certificate {
 // reference) always captures the interest; `courseId` optionally links a real
 // DB course once one exists. May later trigger a notification when a course opens.
 //
-// NOTE: `courseId` is the one FK crossing into the Education module. It is a
+// NOTE: `courseId` is the one FK crossing into the Academy module. It is a
 // DB-level relation only — CRM code never joins to Course, so the modules stay
 // decoupled in TypeScript (see src/modules/crm/README.md → Boundary).
 // ---------------------------------------------------------------------------

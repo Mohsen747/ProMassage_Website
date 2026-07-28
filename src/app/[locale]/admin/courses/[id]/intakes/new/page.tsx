@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as courseService from "@/modules/education/services/courseService";
-import { NotFoundError } from "@/modules/education/constants/errors";
-import IntakeForm from "@/modules/education/components/admin/IntakeForm";
+import * as courseService from "@/modules/academy/services/courseService";
+import { NotFoundError } from "@/modules/academy/constants/errors";
+import IntakeForm from "@/modules/academy/components/admin/IntakeForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "New intake · Admin" };

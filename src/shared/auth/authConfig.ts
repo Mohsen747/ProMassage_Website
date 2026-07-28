@@ -3,7 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/shared/db/prismaClient";
 import { verifyPassword } from "@/shared/auth/password";
-import { loginSchema } from "@/modules/education/validators/studentSchema";
+import { loginSchema } from "@/modules/academy/validators/studentSchema";
 import { baseAuthConfig } from "@/shared/auth/authConfig.base";
 
 // Full (Node runtime) Auth.js config for the SHARED student/admin system.

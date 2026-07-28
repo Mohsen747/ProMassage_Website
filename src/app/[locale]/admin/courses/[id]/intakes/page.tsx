@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as courseService from "@/modules/education/services/courseService";
-import * as scheduleService from "@/modules/education/services/scheduleService";
-import { NotFoundError } from "@/modules/education/constants/errors";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import IntakeDeleteButton from "@/modules/education/components/admin/IntakeDeleteButton";
-import { INTAKE_STATUS_META, formatDate } from "@/modules/education/components/account/statusMeta";
+import * as courseService from "@/modules/academy/services/courseService";
+import * as scheduleService from "@/modules/academy/services/scheduleService";
+import { NotFoundError } from "@/modules/academy/constants/errors";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import IntakeDeleteButton from "@/modules/academy/components/admin/IntakeDeleteButton";
+import { INTAKE_STATUS_META, formatDate } from "@/modules/academy/components/account/statusMeta";
 import Button from "@/components/ui/Button";
 
 export const dynamic = "force-dynamic";

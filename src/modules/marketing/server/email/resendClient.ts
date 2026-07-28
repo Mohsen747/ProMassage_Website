@@ -3,7 +3,7 @@ import type { EmailContent, SendEmailResult } from "@/modules/marketing/types/em
 
 // Transactional email transport (Resend). Nothing outside this file imports the
 // Resend SDK, so swapping providers stays contained here — the same boundary the
-// education module draws around Square in `server/payments/`. The client is
+// academy module draws around Square in `server/payments/`. The client is
 // created lazily so importing this module never requires the API key at build
 // time — only actually sending does. `EMAIL_FROM` is the verified sender
 // (e.g. onboarding@resend.dev in dev).

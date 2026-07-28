@@ -11,7 +11,7 @@ import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 
 // Public /contact submission + admin status update. These used to hand-roll
-// their own result type because `shared/` could not import the education
+// their own result type because `shared/` could not import the academy
 // module's action helper; now that `runAction` lives in `shared/actions/`, they
 // use the same helper as every other action in the project.
 

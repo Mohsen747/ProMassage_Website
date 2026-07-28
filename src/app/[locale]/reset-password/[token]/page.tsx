@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import AuthCard from "@/shared/auth/AuthCard";
 import FormAlert from "@/shared/auth/FormAlert";
-import ResetPasswordForm from "@/modules/education/components/ResetPasswordForm";
-import * as passwordResetService from "@/modules/education/services/passwordResetService";
+import ResetPasswordForm from "@/modules/academy/components/ResetPasswordForm";
+import * as passwordResetService from "@/modules/academy/services/passwordResetService";
 
 // Validates a per-request reset token from the URL, so this route must never be
 // statically cached.

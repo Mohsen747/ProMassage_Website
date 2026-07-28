@@ -130,7 +130,7 @@ refactor: extract certificate service
 
 ## 15. Module boundaries
 
-- Code inside `modules/education/` never imports directly from `modules/clinic/`
+- Code inside `modules/academy/` never imports directly from `modules/clinic/`
   (and vice versa).
 - Shared data or logic between modules must come from `shared/`.
 - **Exception — leaf service modules.** A module that owns a cross-cutting

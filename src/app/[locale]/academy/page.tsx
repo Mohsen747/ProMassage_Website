@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import AcademyPageHeader from "@/components/layout/AcademyPageHeader";
 import AcademySubNav from "@/components/layout/AcademySubNav";
 import { siteConfig } from "@/config/site";
-import { countPublicCourses } from "@/modules/education/services/courseService";
+import { countPublicCourses } from "@/modules/academy/services/courseService";
 
 export async function generateMetadata({
   params: { locale },

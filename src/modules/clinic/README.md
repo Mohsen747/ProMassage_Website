@@ -11,11 +11,11 @@ Its current source lives under the existing app/content structure:
 
 ## Boundary rules (CONTRIBUTING.md §15)
 
-- `modules/education/**` must **never** import from clinic code, and vice versa.
+- `modules/academy/**` must **never** import from clinic code, and vice versa.
 - Anything genuinely shared (layout shell, auth, brand, i18n) lives in
   `src/shared/**` or the pre-existing shared `src/components`, `src/i18n`.
 
 > This folder exists to make the boundary explicit. Clinic logic was left in
-> place and **not moved** — the task was scoped to building the Education module.
+> place and **not moved** — the task was scoped to building the Academy module.
 > Relocating clinic files fully under `src/modules/clinic/` is a separate,
-> optional refactor (see `docs/education-architecture.md` → Open Decisions).
+> optional refactor (see `docs/academy-architecture.md` → Open Decisions).
