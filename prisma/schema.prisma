@@ -1,11 +1,16 @@
-// ProMassage — Academy database schema
+// ProMassage — application database schema
 // ORM: Prisma · Datasource: PostgreSQL
 //
-// SCOPE: This schema models ONLY the Academy module. The Clinic module
-// (massage services, booking) is external — it connects to JaneApp and has no
-// database presence here. Keep these worlds separate (CONTRIBUTING.md §15).
+// SCOPE: One Prisma datasource, three modules, separated by banner comments:
+//   • Academy — src/modules/academy/  (courses, enrollments, payments, certificates)
+//   • CRM     — src/modules/crm/      (waitlist, contact messages)
+//   • Clinic  — src/modules/clinic/   (practitioners, availability, bookings)
 //
-// To activate: `npm i -D prisma && npm i @prisma/client` → `npx prisma migrate dev`.
+// Modules never import each other's code (CONTRIBUTING.md §15); the banners below
+// are the grouping boundary inside this shared file.
+//
+// NOTE: Clinic booking for the Hymus location is in-house (these models). The
+// Kirkland location remains outsourced to JaneApp and has no presence here.
 
 generator client {
   provider = "prisma-client-js"
@@ -45,9 +50,13 @@ model User {
   attendance   Attendance[]
 
   // Relations (admin-facing audit trails)
-  recordedAttendance   Attendance[]  @relation("AttendanceRecordedBy")
-  issuedCertificates   Certificate[] @relation("CertificateIssuedBy")
-  authoredCourses      Course[]      @relation("CourseCreatedBy")
+  recordedAttendance   Attendance[]     @relation("AttendanceRecordedBy")
+  issuedCertificates   Certificate[]    @relation("CertificateIssuedBy")
+  authoredCourses      Course[]         @relation("CourseCreatedBy")
+  collectedPayments    BookingPayment[] @relation("BookingPaymentCollectedBy")
+
+  // Relations (Clinic module — optional practitioner profile, no login required)
+  practitioner Practitioner?
 
   // Auth.js adapter relations (used for future OAuth/email; credentials use JWT)
   accounts Account[]
@@ -467,4 +476,310 @@ model ContactMessage {
 
   @@index([status])
   @@index([createdAt])
+}
+
+// ===========================================================================
+// CLINIC MODULE — src/modules/clinic/
+//
+// In-house booking for the Hymus / Pointe-Claire location. Everything below
+// this marker belongs to the Clinic module; models above belong to Academy
+// (top) and CRM. They share this file because there is one Prisma datasource,
+// but Clinic code never imports Academy code and vice versa (CONTRIBUTING.md §15).
+//
+// v0 scope — no prepayment: a client books a slot and pays in person at the
+// clinic (cash / debit / Square POS). There is NO payment gateway in this flow;
+// `BookingPayment` records what is OWED and later what was COLLECTED.
+// ===========================================================================
+
+// ---------------------------------------------------------------------------
+// Location: a physical clinic. Only "hymus" is booked in-house today; Kirkland
+// stays on JaneApp and is intentionally absent from this table.
+//
+// `treatmentRoomCount` is the deliberate stand-in for a full Room model: the
+// availability service rejects a slot once concurrent appointments at the
+// location reach this number. Enough to prevent overbooking a single-room
+// clinic without modelling named rooms.
+// ---------------------------------------------------------------------------
+
+model Location {
+  id     String @id @default(cuid())
+  slug   String @unique
+  name   String
+
+  addressLine1 String
+  city         String
+  postalCode   String
+
+  // IANA zone. All availability math converts local minutes → UTC through this.
+  timezone           String @default("America/Toronto")
+  treatmentRoomCount Int    @default(1)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  practitioners          PractitionerLocation[]
+  availabilityRules      AvailabilityRule[]
+  appointments           Appointment[]
+
+  @@index([isActive])
+}
+
+// ---------------------------------------------------------------------------
+// Practitioner: a therapist who can be booked. `userId` is nullable and unique —
+// v0 sends therapists an email per booking and gives them no login, but the
+// column is here so a portal can be added later without a data migration.
+//
+// `email` is the notification address and is intentionally independent of any
+// User record (a practitioner without a login still gets booking emails).
+// ---------------------------------------------------------------------------
+
+model Practitioner {
+  id     String  @id @default(cuid())
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  firstName String
+  lastName  String
+  slug      String  @unique
+  bio       String? @db.Text
+  photoUrl  String?
+
+  // Where "you have a new booking" emails are sent.
+  email String
+
+  // Turnover / cleanup time reserved after each appointment. Extends the
+  // overlap check; cheap to honour now, invasive to retrofit later.
+  bufferMinutes Int @default(15)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  locations               PractitionerLocation[]
+  services                PractitionerService[]
+  availabilityRules       AvailabilityRule[]
+  availabilityExceptions  AvailabilityException[]
+  appointments            Appointment[]
+
+  @@index([isActive])
+}
+
+// ---------------------------------------------------------------------------
+// PractitionerLocation: which clinics a therapist works at. Hymus-only today;
+// the join table exists so multi-location needs no schema change.
+// ---------------------------------------------------------------------------
+
+model PractitionerLocation {
+  practitionerId String
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@id([practitionerId, locationId])
+  @@index([locationId])
+}
+
+// ---------------------------------------------------------------------------
+// PractitionerService: which treatments a therapist offers.
+//
+// `serviceSlug` references SERVICE_SLUGS in src/data/serviceBase.ts — the code
+// catalog stays the source of truth for clinic names, durations and prices
+// (CLAUDE.md), so there is deliberately no Service table to drift from it.
+// Unenforceable at the DB level; validators check the slug on write.
+// ---------------------------------------------------------------------------
+
+model PractitionerService {
+  practitionerId String
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  serviceSlug String
+
+  @@id([practitionerId, serviceSlug])
+  @@index([serviceSlug])
+}
+
+// ---------------------------------------------------------------------------
+// AvailabilityRule: recurring weekly working hours, the base layer of slot
+// generation. Times are minutes from LOCAL midnight (540 = 09:00) rather than
+// DateTimes, so a rule survives DST transitions unchanged — 09:00 stays 09:00.
+// Conversion to UTC happens at query time using Location.timezone.
+// ---------------------------------------------------------------------------
+
+model AvailabilityRule {
+  id String @id @default(cuid())
+
+  practitionerId String
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  weekday     Int // 0 = Sunday … 6 = Saturday
+  startMinute Int // minutes from local midnight
+  endMinute   Int
+
+  // Optional validity window, so a schedule change does not require deleting
+  // history. Both null = the rule always applies.
+  effectiveFrom  DateTime?
+  effectiveUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([practitionerId, weekday])
+  @@index([locationId])
+}
+
+// ---------------------------------------------------------------------------
+// AvailabilityException: a dated override on top of the weekly rules.
+//   block + null start/end → whole day off (vacation, sick day)
+//   block + start/end      → partial block (appointment elsewhere, lunch)
+//   extra + start/end      → an added shift outside the usual weekly pattern
+// ---------------------------------------------------------------------------
+
+enum AvailabilityExceptionKind {
+  block
+  extra
+}
+
+model AvailabilityException {
+  id String @id @default(cuid())
+
+  practitionerId String
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  // Local calendar date; the time-of-day component is ignored.
+  date DateTime @db.Date
+  kind AvailabilityExceptionKind
+
+  startMinute Int? // null + block = the whole day
+  endMinute   Int?
+
+  note String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([practitionerId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Appointment: a booked massage. Confirmed immediately — payment does not gate
+// confirmation in v0, so there is no pending_payment or expired state and no
+// slot-hold column (nothing takes the client off-site mid-booking).
+//
+// Service name, duration and price are SNAPSHOT at booking time and never
+// re-read from serviceBase.ts, so a later price change cannot rewrite history.
+//
+// `endsAt` is denormalized (startsAt + durationMinutes) purely so overlap
+// queries are a plain range comparison; it excludes bufferMinutes, which the
+// availability service applies on top.
+// ---------------------------------------------------------------------------
+
+enum AppointmentStatus {
+  confirmed
+  cancelled
+  completed
+  no_show
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  practitionerId String
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+
+  // References SERVICE_SLUGS in src/data/serviceBase.ts (see PractitionerService).
+  serviceSlug String
+
+  // --- snapshot at booking time ---
+  serviceNameEn   String
+  durationMinutes Int
+  priceCents      Int
+  currency        String @default("CAD")
+
+  startsAt DateTime // UTC
+  endsAt   DateTime // UTC
+
+  status AppointmentStatus @default(confirmed)
+
+  // The client is a guest — no User account, no login.
+  clientFirstName String
+  clientLastName  String
+  clientEmail     String
+  clientPhone     String
+  clientNotes     String? @db.Text
+
+  // Shown to the client; used for the public confirmation page lookup.
+  confirmationCode String @unique
+  // Bearer token for the self-serve cancel link in the confirmation email.
+  cancellationToken String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payment BookingPayment?
+
+  // Race guard: two concurrent bookings for the same practitioner + start time
+  // cannot both commit; the loser gets a unique-violation to translate into
+  // "that slot was just taken".
+  //
+  // LIMITS (see step-1 review notes): this catches identical start times only —
+  // it does NOT catch a 30-min booking at 10:30 overlapping a 60-min booking at
+  // 10:00, and because cancelled rows keep occupying the key, a cancelled slot
+  // cannot be rebooked. The availability service must own overlap logic either
+  // way; revisit as a partial unique index (WHERE status = 'confirmed') before
+  // the cancellation flow ships.
+  @@unique([practitionerId, startsAt])
+  @@index([locationId, startsAt])
+  @@index([practitionerId, startsAt, endsAt])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// BookingPayment: what is owed for an appointment, and later what was collected.
+//
+// Deliberately separate from the Academy `Payment` model, which is bound to an
+// Enrollment and a student User — a massage client has neither. Keeping the
+// tables apart avoids making required columns nullable on a live table.
+//
+// v0 rows start `pending` / `manual` and are settled by an admin recording an
+// in-person payment. `providerRef` stays null until a Square flow is added.
+// ---------------------------------------------------------------------------
+
+model BookingPayment {
+  id String @id @default(cuid())
+
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  // Snapshot from serviceBase.ts, matching the Appointment snapshot.
+  amountCents Int
+  currency    String @default("CAD")
+
+  status   PaymentStatus   @default(pending)
+  provider PaymentProvider @default(manual)
+  // Square order id once an online flow exists; null for in-person payments.
+  providerRef String?
+
+  // --- in-person collection audit trail ---
+  paidAt DateTime?
+
+  collectedByUserId String?
+  collectedBy       User?   @relation("BookingPaymentCollectedBy", fields: [collectedByUserId], references: [id], onDelete: SetNull)
+
+  // Free text: "cash", "debit", "Square POS".
+  methodNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Drives the unpaid-bookings reconciliation view in admin.
+  @@index([status])
+  @@index([collectedByUserId])
 }
