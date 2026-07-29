@@ -1,0 +1,195 @@
+import { randomBytes, randomInt } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/shared/db/prismaClient";
+import type { Appointment as PrismaAppointment } from "@prisma/client";
+import type { Appointment, AppointmentStatus } from "@/modules/clinic/types/appointment";
+import { NotFoundError, SlotUnavailableError } from "@/modules/clinic/constants/errors";
+import type { ServiceSlug } from "@/data/serviceBase";
+
+// Data access for Appointment. ONLY this layer imports `prisma`; overlap and
+// room-capacity rules live in the availability service — this file just reads
+// and writes rows (CONTRIBUTING.md §6).
+
+export interface CreateAppointmentData {
+  locationId: string;
+  practitionerId: string;
+  serviceSlug: ServiceSlug;
+  // Snapshot taken by the caller from the catalog at booking time.
+  serviceNameEn: string;
+  durationMinutes: number;
+  priceCents: number;
+  currency: string;
+  startsAt: Date;
+  endsAt: Date;
+  clientFirstName: string;
+  clientLastName: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientNotes: string | null;
+}
+
+// Codes are generated here, next to the unique constraints that police them —
+// the same arrangement as `certificateNumber` in the Academy module. The
+// alphabet omits I/O/0/1 so a code read over the phone is unambiguous.
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 8;
+const MAX_CODE_ATTEMPTS = 8;
+
+function generateConfirmationCode(): string {
+  let code = "";
+  for (let i = 0; i < CODE_LENGTH; i++) {
+    code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  }
+  return code;
+}
+
+function generateCancellationToken(): string {
+  return randomBytes(32).toString("hex");
+}
+
+function isUniqueViolationOn(error: unknown, field: string): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") {
+    return false;
+  }
+  const target = error.meta?.target;
+  return Array.isArray(target) && target.includes(field);
+}
+
+/** True when the `@@unique([practitionerId, startsAt])` race guard fired. */
+function isSlotCollision(error: unknown): boolean {
+  return isUniqueViolationOn(error, "practitionerId") || isUniqueViolationOn(error, "startsAt");
+}
+
+/** Map a Prisma row → the ORM-independent domain `Appointment`. */
+function toDomain(row: PrismaAppointment): Appointment {
+  return {
+    id: row.id,
+    locationId: row.locationId,
+    practitionerId: row.practitionerId,
+    serviceSlug: row.serviceSlug,
+    serviceNameEn: row.serviceNameEn,
+    durationMinutes: row.durationMinutes,
+    priceCents: row.priceCents,
+    currency: row.currency,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    status: row.status,
+    clientFirstName: row.clientFirstName,
+    clientLastName: row.clientLastName,
+    clientEmail: row.clientEmail,
+    clientPhone: row.clientPhone,
+    clientNotes: row.clientNotes,
+    confirmationCode: row.confirmationCode,
+    cancellationToken: row.cancellationToken,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+/**
+ * Book a slot. Status defaults to `confirmed` in the schema — payment does not
+ * gate confirmation in v0.
+ *
+ * Two unique constraints can reject the insert, and they mean opposite things:
+ * a `confirmationCode`/`cancellationToken` collision is bad luck and is retried
+ * with fresh codes, while a `practitionerId + startsAt` collision means another
+ * client won the slot and must surface as `SlotUnavailableError`.
+ */
+export async function createAppointment(data: CreateAppointmentData): Promise<Appointment> {
+  for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+    try {
+      const row = await prisma.appointment.create({
+        data: {
+          ...data,
+          confirmationCode: generateConfirmationCode(),
+          cancellationToken: generateCancellationToken(),
+        },
+      });
+      return toDomain(row);
+    } catch (error) {
+      if (isSlotCollision(error)) throw new SlotUnavailableError();
+      const isCodeCollision =
+        isUniqueViolationOn(error, "confirmationCode") ||
+        isUniqueViolationOn(error, "cancellationToken");
+      if (!isCodeCollision) throw error;
+    }
+  }
+  throw new Error("Could not generate a unique appointment confirmation code");
+}
+
+export async function findAppointmentById(id: string): Promise<Appointment | null> {
+  const row = await prisma.appointment.findUnique({ where: { id } });
+  return row ? toDomain(row) : null;
+}
+
+/** Public confirmation page lookup. */
+export async function findAppointmentByConfirmationCode(
+  confirmationCode: string
+): Promise<Appointment | null> {
+  const row = await prisma.appointment.findUnique({ where: { confirmationCode } });
+  return row ? toDomain(row) : null;
+}
+
+/** Self-serve cancel link lookup — the token is the bearer credential. */
+export async function findAppointmentByCancellationToken(
+  cancellationToken: string
+): Promise<Appointment | null> {
+  const row = await prisma.appointment.findUnique({ where: { cancellationToken } });
+  return row ? toDomain(row) : null;
+}
+
+/**
+ * Appointments for one therapist that overlap [from, to). A row overlaps when it
+ * starts before the window ends and ends after the window starts; `endsAt`
+ * excludes the practitioner buffer, which the availability service adds on top.
+ * Cancelled rows are excluded — they no longer occupy time.
+ */
+export async function findAppointmentsByPractitionerInRange(
+  practitionerId: string,
+  from: Date,
+  to: Date
+): Promise<Appointment[]> {
+  const rows = await prisma.appointment.findMany({
+    where: {
+      practitionerId,
+      status: { not: "cancelled" },
+      startsAt: { lt: to },
+      endsAt: { gt: from },
+    },
+    orderBy: { startsAt: "asc" },
+  });
+  return rows.map(toDomain);
+}
+
+/** Same window query across a whole clinic — feeds the treatment-room count. */
+export async function findAppointmentsByLocationInRange(
+  locationId: string,
+  from: Date,
+  to: Date
+): Promise<Appointment[]> {
+  const rows = await prisma.appointment.findMany({
+    where: {
+      locationId,
+      status: { not: "cancelled" },
+      startsAt: { lt: to },
+      endsAt: { gt: from },
+    },
+    orderBy: { startsAt: "asc" },
+  });
+  return rows.map(toDomain);
+}
+
+export async function updateAppointmentStatus(
+  id: string,
+  status: AppointmentStatus
+): Promise<Appointment> {
+  try {
+    const row = await prisma.appointment.update({ where: { id }, data: { status } });
+    return toDomain(row);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      throw new NotFoundError("Appointment");
+    }
+    throw error;
+  }
+}
