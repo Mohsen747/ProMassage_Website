@@ -28,3 +28,46 @@ export class SlotUnavailableError extends ClinicError {
     super("That time slot was just taken", "SLOT_UNAVAILABLE");
   }
 }
+
+/**
+ * The requested start time is not one the availability service would offer:
+ * outside working hours, blocked, off the slot grid, or overlapping an existing
+ * appointment. Distinct from `SlotUnavailableError`, which means the slot WAS
+ * offered and another client committed first.
+ */
+export class SlotNotBookableError extends ClinicError {
+  constructor(message = "That time is not available for booking") {
+    super(message, "SLOT_NOT_BOOKABLE");
+  }
+}
+
+/** The slot starts sooner than `MIN_BOOKING_LEAD_MINUTES` from now. */
+export class BookingTooSoonError extends ClinicError {
+  constructor(leadMinutes: number) {
+    super(
+      `Appointments must be booked at least ${leadMinutes} minutes in advance`,
+      "BOOKING_TOO_SOON"
+    );
+  }
+}
+
+/** The practitioner does not offer this treatment (no `PractitionerService` row). */
+export class ServiceNotOfferedError extends ClinicError {
+  constructor(serviceSlug: string) {
+    super(`This practitioner does not offer "${serviceSlug}"`, "SERVICE_NOT_OFFERED");
+  }
+}
+
+/** Self-serve cancellation closed — inside the cutoff, or already past/cancelled. */
+export class CancellationClosedError extends ClinicError {
+  constructor(message: string) {
+    super(message, "CANCELLATION_CLOSED");
+  }
+}
+
+/** A precondition on existing data failed (mirrors the Academy error of the same name). */
+export class InvalidStateError extends ClinicError {
+  constructor(message: string) {
+    super(message, "INVALID_STATE");
+  }
+}
