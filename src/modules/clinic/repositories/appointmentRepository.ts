@@ -145,6 +145,57 @@ export async function createAppointment(data: CreateAppointmentData): Promise<Ap
   throw new Error("Could not generate a unique appointment confirmation code");
 }
 
+/** The `BookingPayment` half of a booking — what the client owes on arrival. */
+export interface CreateAppointmentPaymentData {
+  amountCents: number;
+  currency: string;
+}
+
+/**
+ * Book a slot AND open its payment row atomically.
+ *
+ * The only place this module writes two tables at once, and the reason is that
+ * an appointment with no `BookingPayment` is invisible to the reconciliation
+ * list — the client would be treated and never billed. Retry semantics are
+ * identical to `createAppointment`; the transaction just widens what a retry
+ * rolls back. The payment row's `status`/`provider` come from the schema
+ * defaults (`pending` / `manual`).
+ */
+export async function createAppointmentWithPayment(
+  data: CreateAppointmentData,
+  payment: CreateAppointmentPaymentData
+): Promise<Appointment> {
+  for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
+    try {
+      const row = await prisma.$transaction(async (tx) => {
+        const created = await tx.appointment.create({
+          data: {
+            ...data,
+            confirmationCode: generateConfirmationCode(),
+            cancellationToken: generateCancellationToken(),
+          },
+        });
+        await tx.bookingPayment.create({
+          data: {
+            appointmentId: created.id,
+            amountCents: payment.amountCents,
+            currency: payment.currency,
+          },
+        });
+        return created;
+      });
+      return toDomain(row);
+    } catch (error) {
+      if (isSlotCollision(error)) throw new SlotUnavailableError();
+      const isCodeCollision =
+        isUniqueViolationOn(error, "confirmationCode") ||
+        isUniqueViolationOn(error, "cancellationToken");
+      if (!isCodeCollision) throw error;
+    }
+  }
+  throw new Error("Could not generate a unique appointment confirmation code");
+}
+
 export async function findAppointmentById(id: string): Promise<Appointment | null> {
   const row = await prisma.appointment.findUnique({ where: { id } });
   return row ? toDomain(row) : null;

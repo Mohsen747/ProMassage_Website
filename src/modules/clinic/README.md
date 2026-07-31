@@ -30,8 +30,24 @@ page or form component
    validators/*            # Zod schemas for every external input
 ```
 
-Built so far: **types + repositories**. Validators, services, server actions and
-UI are not written yet.
+Built so far: **types + repositories + validators + services**. Server actions
+and UI are not written yet.
+
+## Booking policy (constants/index.ts)
+
+| Rule | Value | Why |
+|------|-------|-----|
+| Slot grid | every 15 min | A cancellation leaves a gap other bookings can fill |
+| Minimum notice | 2 h | Therapists have no login in v0 and read booking emails |
+| Self-serve cancel cutoff | 24 h | Later than that is a phone call, not a silent row change |
+| Buffer | `Practitioner.bufferMinutes`, both sides | Turnover honoured whether the new booking lands before or after |
+| Room ceiling | `Location.treatmentRoomCount`, raw intervals | Buffer is a therapist's turnover, not the room's |
+
+**DST.** Availability is stored as minutes from *local* midnight and converted
+through `Location.timezone` at query time. A local time that does not exist (the
+spring-forward hour) is dropped from the slot list; a local time that happens
+twice (fall-back) resolves to the **first** occurrence. Both live in
+`services/slotMath.ts:localMinutesToUtc`.
 
 ## Boundary (CONTRIBUTING.md §15)
 
@@ -67,6 +83,16 @@ UI are not written yet.
 | `repositories/availabilityRepository.ts` | Weekly rules + dated exceptions |
 | `repositories/appointmentRepository.ts` | Booking, code/token lookups, range queries, status |
 | `repositories/bookingPaymentRepository.ts` | Amount owed, in-person settlement |
+| `constants/index.ts` | Booking policy numbers (grid, lead time, cutoff) |
+| `validators/appointmentSchema.ts` | Booking form, confirmation code, cancel token, admin status/range |
+| `validators/availabilitySchema.ts` | Local calendar-date slot queries |
+| `validators/bookingPaymentSchema.ts` | Admin "record payment" input |
+| `services/slotMath.ts` | Pure timezone + interval arithmetic (no DB, no clock) |
+| `services/serviceCatalog.ts` | Catalog slug → booking snapshot (name, minutes, cents) |
+| `services/availabilityService.ts` | Slot generation, conflict/buffer/room rules, `assertSlotAvailable` |
+| `services/appointmentService.ts` | Booking orchestration + admin status changes |
+| `services/cancellationService.ts` | Self-serve cancel by bearer token (see its header for why it is separate) |
+| `services/bookingPaymentService.ts` | In-person settlement, reconciliation list |
 
 Pages (`src/app/[locale]/{services,pricing,about,contact,faq}`) and the content
 data files (`src/data/{serviceBase,services,servicesLocale}.ts`) still live where

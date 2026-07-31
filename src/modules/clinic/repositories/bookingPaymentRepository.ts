@@ -73,12 +73,37 @@ export async function findBookingPaymentByAppointment(
   return row ? toDomain(row) : null;
 }
 
-/** Unpaid bookings, oldest first — the admin reconciliation view. */
+export interface BookingPaymentQueryOptions {
+  /**
+   * Include payments whose appointment was cancelled. Off by default: nothing is
+   * owed for a treatment that never happened, and `PaymentStatus` has no
+   * `cancelled` value to move those rows to, so they would otherwise sit in the
+   * unpaid list forever.
+   */
+  includeCancelledAppointments?: boolean;
+}
+
+/**
+ * Bookings at a given payment status, oldest first — the admin reconciliation
+ * view.
+ *
+ * The cancelled-appointment exclusion is a relation filter here rather than a
+ * post-fetch filter in the service: the service layer has no appointment data to
+ * filter on, so doing it there would mean either a second query per payment or
+ * widening the repository's return type to carry appointment status. One
+ * indexed join is cheaper and keeps the row-shaping decision where prisma lives.
+ */
 export async function findBookingPaymentsByStatus(
-  status: BookingPaymentStatus
+  status: BookingPaymentStatus,
+  options: BookingPaymentQueryOptions = {}
 ): Promise<BookingPayment[]> {
   const rows = await prisma.bookingPayment.findMany({
-    where: { status },
+    where: {
+      status,
+      ...(options.includeCancelledAppointments
+        ? {}
+        : { appointment: { status: { not: "cancelled" } } }),
+    },
     orderBy: { createdAt: "asc" },
   });
   return rows.map(toDomain);
