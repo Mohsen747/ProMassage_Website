@@ -74,3 +74,20 @@ they always have; relocating them under this folder remains an optional refactor
 
 Prisma models live in the single `prisma/schema.prisma`, under the
 `CLINIC MODULE` banner.
+
+## One constraint Prisma cannot see
+
+Double-booking is guarded by a **partial** unique index that the schema DSL
+cannot express, so it lives only in migration SQL
+(`20260729103000_appointment_partial_unique_active_slot`):
+
+```sql
+CREATE UNIQUE INDEX "Appointment_practitionerId_startsAt_active_key"
+  ON "Appointment"("practitionerId", "startsAt")
+  WHERE "status" <> 'cancelled';
+```
+
+It replaced a plain `@@unique([practitionerId, startsAt])` that also counted
+cancelled rows, which permanently burned a slot the moment anyone cancelled it.
+`prisma db pull` will silently drop the index from the schema comment — don't
+run it without restoring both.

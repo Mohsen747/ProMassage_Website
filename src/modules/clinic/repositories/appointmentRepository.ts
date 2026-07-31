@@ -47,17 +47,45 @@ function generateCancellationToken(): string {
   return randomBytes(32).toString("hex");
 }
 
-function isUniqueViolationOn(error: unknown, field: string): boolean {
+/** Name of the partial unique index that guards live slots (schema.prisma, model Appointment). */
+const ACTIVE_SLOT_INDEX = "Appointment_practitionerId_startsAt_active_key";
+
+/**
+ * What a P2002 was about, as a list of tokens.
+ *
+ * `meta.target` is normally an array of FIELD NAMES — including for the partial
+ * live-slot index, which Prisma cannot see in the schema yet still reports as
+ * `["practitionerId","startsAt"]` (verified against Postgres). Because that
+ * mapping is not contractual for an index Prisma has never heard of, a bare
+ * string (the index name) is normalized here too.
+ */
+function uniqueViolationTargets(error: unknown): string[] {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") {
-    return false;
+    return [];
   }
   const target = error.meta?.target;
-  return Array.isArray(target) && target.includes(field);
+  if (Array.isArray(target)) return target.filter((entry): entry is string => typeof entry === "string");
+  return typeof target === "string" ? [target] : [];
 }
 
-/** True when the `@@unique([practitionerId, startsAt])` race guard fired. */
+function isUniqueViolationOn(error: unknown, field: string): boolean {
+  return uniqueViolationTargets(error).some((token) => token === field);
+}
+
+/**
+ * True when the live-slot race guard fired: another CONFIRMED booking already
+ * holds this practitioner + start time. Cancelled rows are outside the index, so
+ * unlike the old full unique constraint this can no longer fire for a slot that
+ * was merely cancelled — it now means what it says.
+ */
 function isSlotCollision(error: unknown): boolean {
-  return isUniqueViolationOn(error, "practitionerId") || isUniqueViolationOn(error, "startsAt");
+  return uniqueViolationTargets(error).some(
+    (token) =>
+      token === "practitionerId" ||
+      token === "startsAt" ||
+      // Fallback for the index-name shape (see `uniqueViolationTargets`).
+      token === ACTIVE_SLOT_INDEX
+  );
 }
 
 /** Map a Prisma row → the ORM-independent domain `Appointment`. */
@@ -90,10 +118,10 @@ function toDomain(row: PrismaAppointment): Appointment {
  * Book a slot. Status defaults to `confirmed` in the schema — payment does not
  * gate confirmation in v0.
  *
- * Two unique constraints can reject the insert, and they mean opposite things:
- * a `confirmationCode`/`cancellationToken` collision is bad luck and is retried
- * with fresh codes, while a `practitionerId + startsAt` collision means another
- * client won the slot and must surface as `SlotUnavailableError`.
+ * Two unique indexes can reject the insert, and they mean opposite things: a
+ * `confirmationCode`/`cancellationToken` collision is bad luck and is retried
+ * with fresh codes, while a collision on the partial live-slot index means
+ * another client won the slot and must surface as `SlotUnavailableError`.
  */
 export async function createAppointment(data: CreateAppointmentData): Promise<Appointment> {
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {

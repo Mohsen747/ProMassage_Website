@@ -725,17 +725,32 @@ model Appointment {
 
   payment BookingPayment?
 
-  // Race guard: two concurrent bookings for the same practitioner + start time
-  // cannot both commit; the loser gets a unique-violation to translate into
-  // "that slot was just taken".
+  // ⚠️ INVISIBLE CONSTRAINT — Appointment_practitionerId_startsAt_active_key
   //
-  // LIMITS (see step-1 review notes): this catches identical start times only —
-  // it does NOT catch a 30-min booking at 10:30 overlapping a 60-min booking at
-  // 10:00, and because cancelled rows keep occupying the key, a cancelled slot
-  // cannot be rebooked. The availability service must own overlap logic either
-  // way; revisit as a partial unique index (WHERE status = 'confirmed') before
-  // the cancellation flow ships.
-  @@unique([practitionerId, startsAt])
+  // The race guard for double-booking is a PARTIAL unique index that Prisma's
+  // schema DSL cannot express, so it exists only in migration SQL:
+  //
+  //   CREATE UNIQUE INDEX "Appointment_practitionerId_startsAt_active_key"
+  //     ON "Appointment"("practitionerId", "startsAt")
+  //     WHERE "status" <> 'cancelled';
+  //
+  // (added in 20260729_appointment_partial_unique_active_slot). It replaces a
+  // plain @@unique([practitionerId, startsAt]), which also counted CANCELLED
+  // rows and so permanently burned a slot the moment anyone cancelled it.
+  //
+  // Consequences of it being invisible to Prisma, all deliberate:
+  //   - `prisma db pull` will silently drop it from this file. Do not run it
+  //     without restoring this comment and the index.
+  //   - There is no `practitionerId_startsAt` compound where-unique input on
+  //     the client. Query by fields instead.
+  //   - A violation still arrives as P2002 with `meta.target` as the field-name
+  //     array ["practitionerId","startsAt"] — verified against Postgres, not
+  //     assumed. `appointmentRepository` also accepts the index name, since
+  //     that shape is not contractual for an index Prisma cannot see.
+  //
+  // It still only catches identical start times: a 30-min booking at 10:30
+  // overlapping a 60-min booking at 10:00 is not a key collision. Genuine
+  // overlap logic belongs to (and lives in) the availability service.
   @@index([locationId, startsAt])
   @@index([practitionerId, startsAt, endsAt])
   @@index([status])
