@@ -30,8 +30,10 @@ page or form component
    validators/*            # Zod schemas for every external input
 ```
 
-Built so far: **types + repositories + validators + services**. Server actions
-and UI are not written yet.
+Built so far: **types + repositories + validators + services + server actions +
+UI** (guest booking flow, confirmation and cancel pages, admin day sheet and
+payments). Not built yet: booking emails (confirmation, cancel link, therapist
+notice) and translated copy for the booking steps and pages.
 
 ## Booking policy (constants/index.ts)
 
@@ -93,6 +95,20 @@ twice (fall-back) resolves to the **first** occurrence. Both live in
 | `services/appointmentService.ts` | Booking orchestration + admin status changes |
 | `services/cancellationService.ts` | Self-serve cancel by bearer token (see its header for why it is separate) |
 | `services/bookingPaymentService.ts` | In-person settlement, reconciliation list |
+| `services/clinicDirectoryService.ts` | Read-only picker data: Hymus location, active therapists, offered treatments |
+| `server/actions/bookingActions.ts` | Public, guest-only: submit a booking, look up a confirmation, list slots |
+| `server/actions/cancellationActions.ts` | Public: preview and confirm a self-serve cancel by token |
+| `server/actions/directoryActions.ts` | Public: picker data for the booking sheet |
+| `server/actions/appointmentAdminActions.ts` | Admin: day sheet range, status changes |
+| `server/actions/bookingPaymentActions.ts` | Admin: record an in-person payment, list payments for reconciliation |
+| `hooks/useBookingFlow.ts` | Client state for the four booking steps |
+| `components/*` | Booking flow, slot picker, guest form, cancel form, location choice, sheet content |
+| `components/admin/*` | Appointment status buttons, record-payment button |
+
+Routes: `/book`, `/book/confirmation/[code]`, `/book/cancel/[token]`,
+`/admin/clinic/appointments`, `/admin/clinic/payments`. Every Book Now button
+on the site opens the location sheet (`src/components/booking/`), which sends
+Kirkland to JaneApp and shows the in-house flow for Hymus.
 
 Pages (`src/app/[locale]/{services,pricing,about,contact,faq}`) and the content
 data files (`src/data/{serviceBase,services,servicesLocale}.ts`) still live where
