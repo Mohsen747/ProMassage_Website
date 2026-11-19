@@ -247,6 +247,21 @@ const core = {
       contactButton: "Ask a Question",
     },
   },
+  bookingSheet: {
+    title: "Where would you like to book?",
+    subtitle: "Choose the clinic you'd like to visit.",
+    close: "Close",
+    changeLocation: "Change location",
+    kirklandName: "Kirkland",
+    kirklandAddress: "30 Canvin St, Kirkland, QC H9H 4S4",
+    kirklandNote: "Opens our online booking page in a new tab",
+    hymusName: "Pointe-Claire",
+    hymusAddress: "225 Boul Hymus #101, Pointe-Claire",
+    hymusNote: "Book directly here, in a few steps",
+    loading: "Loading available appointments…",
+    unavailable:
+      "Online booking is not available right now. Please call the clinic and we'll find you a time.",
+  },
 } as const;
 
 export default core;

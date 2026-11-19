@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import BookingSheetProvider from "@/components/booking/BookingSheetProvider";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { routing } from "@/i18n/routing";
 import { siteConfig } from "@/config/site";
@@ -72,9 +73,11 @@ export default async function LocaleLayout({
     >
       <body className="bg-brand-50 text-stone-800 font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
-          <Navbar />
-          <main className="pt-[7.25rem] md:pt-[8rem]">{children}</main>
-          <Footer />
+          <BookingSheetProvider>
+            <Navbar />
+            <main className="pt-[7.25rem] md:pt-[8rem]">{children}</main>
+            <Footer />
+          </BookingSheetProvider>
         </NextIntlClientProvider>
       </body>
     </html>

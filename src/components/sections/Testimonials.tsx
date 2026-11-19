@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import { googleMapsPlaceUrl } from "@/lib/googlePlace";
 import { getTestimonials } from "@/data/testimonials";
+import BookNowButton from "@/components/booking/BookNowButton";
 
 function StarRow({ rating }: { rating: number }) {
   const n = Math.round(Math.min(5, Math.max(1, rating)));
@@ -98,9 +98,7 @@ export default async function Testimonials() {
         ) : null}
 
         <div className="mt-12 text-center">
-          <Button href={siteConfig.ctas.bookingUrl} variant="primary" size="md">
-            {tCta("primary")}
-          </Button>
+          <BookNowButton variant="primary" size="md">{tCta("primary")}</BookNowButton>
         </div>
       </div>
     </section>

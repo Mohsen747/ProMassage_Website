@@ -9,6 +9,7 @@ import { siteConfig } from "@/config/site";
 import { navPaths } from "@/config/nav";
 import SiteTopBar from "@/components/layout/SiteTopBar";
 import Button from "@/components/ui/Button";
+import BookNowButton from "@/components/booking/BookNowButton";
 
 /** Leaf only — centered between Massage and Academy columns (desktop). */
 const navLeafClass =
@@ -71,7 +72,6 @@ export default function Navbar() {
   const academySectionHref = navPaths.academy.sectionHref;
   const academySectionActive = pathname === academySectionHref;
 
-  const bookingHref = siteConfig.ctas.bookingUrl;
   const enrollHref = siteConfig.ctas.enrollPath;
 
   return (
@@ -103,13 +103,12 @@ export default function Navbar() {
                 <span className="block h-px w-5 bg-current" />
               </button>
               <div className="flex min-h-0 min-w-0 shrink-0 items-stretch gap-1.5 sm:gap-2">
-                <Button
-                  href={bookingHref}
+                <BookNowButton
                   variant="navBarSpa"
                   className={`shrink-0 whitespace-nowrap ${headerBarFocus}`}
                 >
                   {tCta("primary")}
-                </Button>
+                </BookNowButton>
                 <Button
                   href={enrollHref}
                   variant="navBarSpa"
@@ -125,13 +124,12 @@ export default function Navbar() {
                 className="col-start-1 row-start-1 flex min-h-[2.75rem] w-full min-w-0 max-w-full flex-nowrap items-center justify-end gap-1 overflow-x-auto overflow-y-visible pr-1 md:gap-1.5 md:pr-2 lg:gap-2 [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-0"
                 aria-label={tCommon("navMassageClinic")}
               >
-                <Button
-                  href={bookingHref}
+                <BookNowButton
                   variant="navBarSpa"
                   className={`shrink-0 whitespace-nowrap ${headerBarFocus}`}
                 >
                   {tCta("primary")}
-                </Button>
+                </BookNowButton>
                 {navPaths.clinic.links.map(({ href, labelKey }) => (
                   <Link
                     key={href}
@@ -246,14 +244,13 @@ export default function Navbar() {
           <p className="w-full px-2 pb-1 pt-1 text-center text-lg font-bold uppercase tracking-[0.14em] text-stone-800">
             {tCommon("massages")}
           </p>
-          <Button
-            href={bookingHref}
+          <BookNowButton
             variant={mobileDrawerCtaVariant}
-            onClick={() => setMenuOpen(false)}
+            onClickBefore={() => setMenuOpen(false)}
             className="mx-2 mb-1 mt-1 block text-center focus-visible:ring-offset-transparent"
           >
             {tCta("primary")}
-          </Button>
+          </BookNowButton>
           {navPaths.clinic.links.map(({ href, labelKey }) => (
             <Link
               key={href}

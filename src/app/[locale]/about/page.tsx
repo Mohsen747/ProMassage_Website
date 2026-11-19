@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Button from "@/components/ui/Button";
+import BookNowButton from "@/components/booking/BookNowButton";
 import ClinicPageHeader from "@/components/layout/ClinicPageHeader";
-import { siteConfig } from "@/config/site";
 
 export async function generateMetadata({
   params: { locale },
@@ -61,9 +60,9 @@ export default async function AboutPage() {
       <section className="bg-brand-500 text-white py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-serif text-3xl sm:text-4xl text-white mb-10">{t("cta.title")}</h2>
-          <Button href={siteConfig.ctas.bookingUrl} variant="inverse">
+          <BookNowButton variant="inverse">
             {t("cta.cta")}
-          </Button>
+          </BookNowButton>
         </div>
       </section>
     </>

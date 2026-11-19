@@ -248,6 +248,21 @@ const core = {
       contactButton: "Poser une question",
     },
   },
+  bookingSheet: {
+    title: "Où souhaitez-vous prendre rendez-vous ?",
+    subtitle: "Choisissez la clinique que vous souhaitez visiter.",
+    close: "Fermer",
+    changeLocation: "Changer de clinique",
+    kirklandName: "Kirkland",
+    kirklandAddress: "30, rue Canvin, Kirkland (QC) H9H 4S4",
+    kirklandNote: "Ouvre notre page de réservation en ligne dans un nouvel onglet",
+    hymusName: "Pointe-Claire",
+    hymusAddress: "225, boul. Hymus #101, Pointe-Claire",
+    hymusNote: "Réservez directement ici, en quelques étapes",
+    loading: "Chargement des rendez-vous disponibles…",
+    unavailable:
+      "La réservation en ligne n'est pas disponible pour le moment. Appelez la clinique et nous vous trouverons une plage horaire.",
+  },
 } as const;
 
 export default core;

@@ -248,6 +248,23 @@ const core = {
       contactButton: "پرسش بپرسید",
     },
   },
+  bookingSheet: {
+    title: "در کدام کلینیک وقت می‌خواهید؟",
+    subtitle: "کلینیک مورد نظر خود را انتخاب کنید.",
+    close: "بستن",
+    changeLocation: "تغییر کلینیک",
+    kirklandName: "کیرکلند",
+    kirklandAddress: "30 Canvin St, Kirkland, QC H9H 4S4",
+    kirklandNote:
+      "صفحهٔ رزرو آنلاین در زبانهٔ جدید باز می‌شود",
+    hymusName: "پوانت‌کلر",
+    hymusAddress: "225 Boul Hymus #101, Pointe-Claire",
+    hymusNote:
+      "همین‌جا در چند مرحله رزرو کنید",
+    loading: "در حال بارگذاری وقت‌های آزاد…",
+    unavailable:
+      "رزرو آنلاین در حال حاضر ممکن نیست. لطفاً با کلینیک تماس بگیرید تا وقت مناسبی برای شما پیدا کنیم.",
+  },
 } as const;
 
 export default core;

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import Button from "@/components/ui/Button";
+import BookNowButton from "@/components/booking/BookNowButton";
 import { siteConfig } from "@/config/site";
 import { navPaths } from "@/config/nav";
 import LtrText from "@/components/ui/LtrText";
@@ -28,12 +28,12 @@ export default async function Footer() {
                   {tNav(`clinic.${labelKey}`)}
                 </Link>
               ))}
-              <a
-                href={siteConfig.ctas.bookingUrl}
-                className="text-sm text-brand-300 hover:text-brand-200 transition-colors duration-150"
+              <BookNowButton
+                unstyled
+                className="text-start text-sm text-brand-300 transition-colors duration-150 hover:text-brand-200"
               >
                 {tCta("primary")}
-              </a>
+              </BookNowButton>
             </nav>
           </div>
 
@@ -73,14 +73,9 @@ export default async function Footer() {
             <address className="not-italic flex flex-col gap-2 text-sm text-stone-400">
               <LtrText>{tFooter("location")}</LtrText>
               <span>{tFooter("bookingLine")}</span>
-              <Button
-                href={siteConfig.ctas.bookingUrl}
-                variant="primary"
-                size="compact"
-                className="mt-2 w-fit"
-              >
+              <BookNowButton variant="primary" size="compact" className="mt-2 w-fit">
                 {tFooter("bookNow")}
-              </Button>
+              </BookNowButton>
             </address>
           </div>
         </div>

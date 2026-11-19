@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Service } from "@/data/services";
-import Button from "@/components/ui/Button";
-import { siteConfig } from "@/config/site";
+import BookNowButton from "@/components/booking/BookNowButton";
 
 interface ServiceCardProps {
   service: Service;
@@ -16,12 +15,11 @@ async function ListingCard({
   service: Service;
   showPrice?: boolean;
 }) {
-  const bookingHref = siteConfig.ctas.bookingUrl;
-
   return (
-    <a
-      href={bookingHref}
-      className="group flex gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:border-stone-300 hover:shadow-md"
+    <BookNowButton
+      unstyled
+      ariaLabel={service.title}
+      className="group flex w-full gap-4 rounded-lg border border-stone-200 bg-white p-5 text-start shadow-sm transition-shadow duration-200 hover:border-stone-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
     >
       <span
         className="mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-stone-300 bg-white group-hover:border-brand-500"
@@ -45,7 +43,7 @@ async function ListingCard({
           ) : null}
         </div>
       </div>
-    </a>
+    </BookNowButton>
   );
 }
 
@@ -55,7 +53,6 @@ export default async function ServiceCard({
   showPrice = false,
 }: ServiceCardProps) {
   const tCard = await getTranslations("ServiceCard");
-  const bookingHref = siteConfig.ctas.bookingUrl;
 
   if (variant === "full") {
     return (
@@ -97,9 +94,7 @@ export default async function ServiceCard({
             </div>
           </div>
 
-          <Button href={bookingHref} variant="primary">
-            {service.cta}
-          </Button>
+          <BookNowButton variant="primary">{service.cta}</BookNowButton>
         </div>
       </article>
     );

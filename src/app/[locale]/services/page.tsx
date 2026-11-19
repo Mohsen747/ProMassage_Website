@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Button from "@/components/ui/Button";
+import BookNowButton from "@/components/booking/BookNowButton";
 import ClinicPageHeader from "@/components/layout/ClinicPageHeader";
-import { siteConfig } from "@/config/site";
 import { getServicesList } from "@/data/services";
 import ServiceCard from "@/components/ui/ServiceCard";
 
@@ -61,9 +60,9 @@ export default async function ServicesPage() {
           </div>
           <p className="mt-10 text-center text-sm text-stone-600">
             {tSvcPage("cantFindTime")}{" "}
-            <Button href={siteConfig.ctas.bookingUrl} variant="linkUnderlined" className="text-sm">
+            <BookNowButton variant="linkUnderlined" className="text-sm">
               {tSvcPage("seeAvailability")}
-            </Button>
+            </BookNowButton>
             .
           </p>
         </div>
@@ -73,9 +72,9 @@ export default async function ServicesPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-serif text-3xl sm:text-4xl text-white mb-5">{t("closingCta.title")}</h2>
           <p className="text-brand-100 text-lg leading-relaxed mb-10">{t("closingCta.text")}</p>
-          <Button href={siteConfig.ctas.bookingUrl} variant="inverse">
+          <BookNowButton variant="inverse">
             {t("closingCta.cta")}
-          </Button>
+          </BookNowButton>
         </div>
       </section>
     </>

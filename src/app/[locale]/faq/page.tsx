@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Button from "@/components/ui/Button";
-import { siteConfig } from "@/config/site";
+import BookNowButton from "@/components/booking/BookNowButton";
 import { getFaqs } from "@/data/faqs";
 import FaqAccordion from "@/components/sections/FaqAccordion";
 
@@ -45,9 +44,9 @@ export default async function FaqPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-serif text-3xl sm:text-4xl text-white mb-5">{t("readyTitle")}</h2>
           <p className="text-brand-100 text-lg leading-relaxed mb-10">{t("readyBody")}</p>
-          <Button href={siteConfig.ctas.bookingUrl} variant="inverse">
+          <BookNowButton variant="inverse">
             {tCta("primary")}
-          </Button>
+          </BookNowButton>
         </div>
       </section>
     </>
