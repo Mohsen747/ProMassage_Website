@@ -14,6 +14,11 @@ const LINKS = [
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/waitlist", label: "Waitlist" },
   { href: "/admin/messages", label: "Messages" },
+  // Clinic module. Hrefs and labels only — this shell is shared across every
+  // module under /admin, so listing them here is not a cross-module import
+  // (CONTRIBUTING.md §15).
+  { href: "/admin/clinic/appointments", label: "Day sheet" },
+  { href: "/admin/clinic/payments", label: "Clinic payments" },
 ] as const;
 
 export default function AdminNav() {
