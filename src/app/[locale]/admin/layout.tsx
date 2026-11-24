@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { requireRole } from "@/shared/auth/session";
-import AdminNav from "@/modules/academy/components/admin/AdminNav";
+import AdminNav from "@/shared/admin/AdminNav";
 
 // The whole /admin subtree is admin-only and session-derived. `requireRole`
 // here is defense-in-depth alongside the middleware guard; force-dynamic keeps

@@ -33,7 +33,7 @@ export default async function AdminDashboardPage() {
         <h1 className="font-serif text-3xl text-stone-900 sm:text-4xl">
           Welcome, {admin.firstName}
         </h1>
-        <p className="mt-2 text-stone-600">Academy overview at a glance.</p>
+        <p className="mt-2 text-stone-600">Overview at a glance.</p>
       </header>
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-4 lg:grid-cols-3">
