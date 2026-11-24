@@ -185,7 +185,7 @@ npm i -D prisma vitest @playwright/test @vitejs/plugin-react
 
 # 2. Database
 #   set DATABASE_URL in .env
-npx prisma migrate dev --name init_education
+# Schema changes are hand-written SQL migrations applied with `prisma migrate deploy`; never run `migrate dev` or `db pull`.
 npx prisma db seed        # migrates programs.ts → Course
 
 # 3. Fill in repository/service bodies (replace the scaffold throws)
