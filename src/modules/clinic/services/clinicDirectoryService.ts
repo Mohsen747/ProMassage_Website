@@ -4,6 +4,7 @@ import type { Practitioner } from "@/modules/clinic/types/practitioner";
 import * as locationRepository from "@/modules/clinic/repositories/locationRepository";
 import * as practitionerRepository from "@/modules/clinic/repositories/practitionerRepository";
 import { NotFoundError } from "@/modules/clinic/constants/errors";
+import { getServiceSnapshot } from "@/modules/clinic/services/serviceCatalog";
 
 // Read-only directory the booking UI needs before it can ask an availability
 // question at all: which clinic, which therapists, which treatments each offers.
@@ -46,4 +47,76 @@ export async function getPractitionerServiceSlugs(
   const slugs = await practitionerRepository.findServiceSlugsByPractitioner(practitionerId);
   const catalog = new Set<string>(SERVICE_SLUGS);
   return slugs.filter((slug): slug is ServiceSlug => catalog.has(slug));
+}
+
+/** A therapist plus the treatments they offer. Mirrors `BookingPractitioner`. */
+export interface DirectoryPractitioner {
+  id: string;
+  firstName: string;
+  lastName: string;
+  bio: string | null;
+  serviceSlugs: ServiceSlug[];
+}
+
+/** Display copy for one treatment. Mirrors `ServiceOption`. */
+export interface DirectoryService {
+  slug: ServiceSlug;
+  title: string;
+  priceCents: number;
+  durationMinutes: number;
+}
+
+export interface BookingDirectory {
+  locationId: string;
+  locationName: string;
+  address: string;
+  timezone: string;
+  practitioners: DirectoryPractitioner[];
+  services: Record<string, DirectoryService>;
+}
+
+/**
+ * Everything the booking picker needs, resolved in one place for both `/book`
+ * and the booking sheet. Each practitioner's offered slugs are already narrowed
+ * to the catalog by `getPractitionerServiceSlugs`, so the snapshot lookup below
+ * cannot throw on an unknown slug.
+ */
+export async function getBookingDirectory(): Promise<BookingDirectory> {
+  const location = await getHymusLocation();
+  const practitioners = await listBookablePractitioners(location.id);
+
+  const services: Record<string, DirectoryService> = {};
+  const withServices: DirectoryPractitioner[] = [];
+
+  for (const practitioner of practitioners) {
+    const serviceSlugs = await getPractitionerServiceSlugs(practitioner.id);
+
+    for (const slug of serviceSlugs) {
+      if (services[slug]) continue;
+      const snapshot = getServiceSnapshot(slug);
+      services[slug] = {
+        slug,
+        title: snapshot.serviceNameEn,
+        priceCents: snapshot.priceCents,
+        durationMinutes: snapshot.durationMinutes,
+      };
+    }
+
+    withServices.push({
+      id: practitioner.id,
+      firstName: practitioner.firstName,
+      lastName: practitioner.lastName,
+      bio: practitioner.bio,
+      serviceSlugs,
+    });
+  }
+
+  return {
+    locationId: location.id,
+    locationName: location.name,
+    address: `${location.addressLine1}, ${location.city} ${location.postalCode}`,
+    timezone: location.timezone,
+    practitioners: withServices,
+    services,
+  };
 }

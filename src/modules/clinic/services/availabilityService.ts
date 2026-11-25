@@ -1,6 +1,5 @@
 import type { ServiceSlug } from "@/data/serviceBase";
 import type { Appointment } from "@/modules/clinic/types/appointment";
-import type { AvailabilityException } from "@/modules/clinic/types/availability";
 import type { Location } from "@/modules/clinic/types/location";
 import type { Practitioner } from "@/modules/clinic/types/practitioner";
 import type { SlotQueryInput } from "@/modules/clinic/validators/availabilitySchema";
@@ -22,18 +21,15 @@ import {
   SLOT_INTERVAL_MINUTES,
 } from "@/modules/clinic/constants";
 import { getServiceSnapshot } from "@/modules/clinic/services/serviceCatalog";
+import { buildDayWorkingIntervals } from "@/modules/clinic/services/dayLayering";
 import {
   addMinutes,
   calendarDateOf,
   generateStartMinutes,
   instantsOverlap,
-  isSameCalendarDate,
   localMinutesToUtc,
-  normalizeIntervals,
   parseCalendarDate,
-  subtractIntervals,
   toUtcMidnight,
-  weekdayOf,
   type CalendarDate,
   type MinuteInterval,
 } from "@/modules/clinic/services/slotMath";
@@ -93,45 +89,6 @@ async function loadBookingContext(
     practitioner,
     durationMinutes: getServiceSnapshot(serviceSlug).durationMinutes,
   };
-}
-
-/**
- * Working windows for one local day, in minutes from local midnight.
- *
- * Layering, in order: weekly rules for that weekday → plus `extra` exceptions →
- * minus `block` exceptions. A `block` with null start/end is a whole day off and
- * wipes everything, including any `extra` on the same date; that ordering is
- * deliberate — "I'm away that day" should beat a stale added shift.
- */
-function buildWorkingIntervals(
-  weeklyIntervals: MinuteInterval[],
-  exceptions: AvailabilityException[]
-): MinuteInterval[] {
-  const wholeDayOff = exceptions.some(
-    (exception) =>
-      exception.kind === "block" &&
-      exception.startMinute === null &&
-      exception.endMinute === null
-  );
-  if (wholeDayOff) return [];
-
-  const extras = exceptions
-    .filter((exception) => exception.kind === "extra")
-    .map(toInterval)
-    .filter((interval): interval is MinuteInterval => interval !== null);
-
-  const blocks = exceptions
-    .filter((exception) => exception.kind === "block")
-    .map(toInterval)
-    .filter((interval): interval is MinuteInterval => interval !== null);
-
-  return subtractIntervals(normalizeIntervals([...weeklyIntervals, ...extras]), blocks);
-}
-
-/** A partial exception needs both bounds to mean anything; half-filled rows are ignored. */
-function toInterval(exception: AvailabilityException): MinuteInterval | null {
-  if (exception.startMinute === null || exception.endMinute === null) return null;
-  return { startMinute: exception.startMinute, endMinute: exception.endMinute };
 }
 
 /**
@@ -223,7 +180,10 @@ export async function getBookableSlots(
   );
 }
 
-/** Weekly rules + dated overrides for one local day, merged into working windows. */
+/**
+ * Load one local day's rules and overrides, then hand the layering itself to
+ * `buildDayWorkingIntervals` so every caller shares one definition of it.
+ */
 async function getWorkingIntervals(
   context: BookingContext,
   date: CalendarDate
@@ -234,9 +194,6 @@ async function getWorkingIntervals(
     context.practitioner.id,
     { locationId: context.location.id, activeOn: dayAsUtcMidnight }
   );
-  const weeklyIntervals = rules
-    .filter((rule) => rule.weekday === weekdayOf(date))
-    .map((rule) => ({ startMinute: rule.startMinute, endMinute: rule.endMinute }));
 
   // Exceptions are practitioner-wide (no locationId column), so they apply
   // wherever the therapist is working that day.
@@ -245,9 +202,8 @@ async function getWorkingIntervals(
     dayAsUtcMidnight,
     dayAsUtcMidnight
   );
-  const forThisDay = exceptions.filter((exception) => isSameCalendarDate(exception.date, date));
 
-  return buildWorkingIntervals(weeklyIntervals, forThisDay);
+  return buildDayWorkingIntervals({ rules, exceptions, date });
 }
 
 /**

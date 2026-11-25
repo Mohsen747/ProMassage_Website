@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import ClinicPageHeader from "@/components/layout/ClinicPageHeader";
-import BookingFlow, { type ServiceOption } from "@/modules/clinic/components/BookingFlow";
-import type { BookingPractitioner } from "@/modules/clinic/hooks/useBookingFlow";
+import BookingFlow from "@/modules/clinic/components/BookingFlow";
 import * as clinicDirectoryService from "@/modules/clinic/services/clinicDirectoryService";
-import { getServiceSnapshot } from "@/modules/clinic/services/serviceCatalog";
+import type { BookingDirectory } from "@/modules/clinic/services/clinicDirectoryService";
 
 // Public booking page for the Hymus / Pointe-Claire location. Guest-only: no
 // login, no account, no session — the client's own details are the record.
@@ -24,69 +23,13 @@ export const metadata: Metadata = {
     "Book an in-person massage at our Hymus location in Pointe-Claire. Choose your therapist, treatment and time.",
 };
 
-interface DirectoryData {
-  locationId: string;
-  locationName: string;
-  address: string;
-  timezone: string;
-  practitioners: BookingPractitioner[];
-  services: Record<string, ServiceOption>;
-}
-
-/**
- * Resolve everything the picker needs in one place. Each practitioner's offered
- * slugs are already narrowed to the catalog by the directory service, so the
- * snapshot lookup below cannot throw on an unknown slug.
- */
-async function loadDirectory(): Promise<DirectoryData> {
-  const location = await clinicDirectoryService.getHymusLocation();
-  const practitioners = await clinicDirectoryService.listBookablePractitioners(location.id);
-
-  const services: Record<string, ServiceOption> = {};
-  const withServices: BookingPractitioner[] = [];
-
-  for (const practitioner of practitioners) {
-    const serviceSlugs = await clinicDirectoryService.getPractitionerServiceSlugs(
-      practitioner.id
-    );
-
-    for (const slug of serviceSlugs) {
-      if (services[slug]) continue;
-      const snapshot = getServiceSnapshot(slug);
-      services[slug] = {
-        slug,
-        title: snapshot.serviceNameEn,
-        priceCents: snapshot.priceCents,
-        durationMinutes: snapshot.durationMinutes,
-      };
-    }
-
-    withServices.push({
-      id: practitioner.id,
-      firstName: practitioner.firstName,
-      lastName: practitioner.lastName,
-      bio: practitioner.bio,
-      serviceSlugs,
-    });
-  }
-
-  return {
-    locationId: location.id,
-    locationName: location.name,
-    address: `${location.addressLine1}, ${location.city} ${location.postalCode}`,
-    timezone: location.timezone,
-    practitioners: withServices,
-    services,
-  };
-}
-
 export default async function BookPage() {
-  let directory: DirectoryData | null = null;
+  let directory: BookingDirectory | null = null;
 
   // A missing location row or a database outage is an infrastructure problem,
   // not an empty state — fall back to the phone rather than a broken picker.
   try {
-    directory = await loadDirectory();
+    directory = await clinicDirectoryService.getBookingDirectory();
   } catch {
     directory = null;
   }
