@@ -3,6 +3,8 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { submitWaitlistAction } from "@/modules/crm/server/actions/waitlistActions";
+import HoneypotField from "@/shared/abuse/HoneypotField";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
 
 interface WaitlistFormProps {
   programs: Array<{ slug: string; name: string }>;
@@ -19,6 +21,7 @@ export default function WaitlistForm({ programs }: WaitlistFormProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -32,6 +35,7 @@ export default function WaitlistForm({ programs }: WaitlistFormProps) {
       email: String(data.get("email") ?? "").trim(),
       phone: String(data.get("phone") ?? "").trim(),
       ...(programSlug ? { programSlug } : {}),
+      ...guardFields(),
     };
 
     startTransition(async () => {
@@ -56,7 +60,8 @@ export default function WaitlistForm({ programs }: WaitlistFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="relative space-y-4">
+      <HoneypotField inputRef={honeypotRef} />
       {formError ? (
         <p
           role="alert"

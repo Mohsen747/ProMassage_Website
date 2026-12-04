@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 import { submitContactMessageAction } from "@/modules/crm/server/actions/contactActions";
+import HoneypotField from "@/shared/abuse/HoneypotField";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
 
 const inputClass =
   "w-full px-4 py-3 bg-white border border-stone-300 rounded-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition";
@@ -16,6 +18,7 @@ export default function ContactForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -28,6 +31,7 @@ export default function ContactForm() {
       email: String(data.get("email") ?? "").trim(),
       phone: String(data.get("phone") ?? "").trim(),
       message: String(data.get("message") ?? "").trim(),
+      ...guardFields(),
     };
 
     startTransition(async () => {
@@ -53,7 +57,8 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="relative space-y-5" noValidate>
+      <HoneypotField inputRef={honeypotRef} />
       {formError ? (
         <p
           role="alert"

@@ -11,15 +11,19 @@ import * as passwordResetService from "@/modules/academy/services/passwordResetS
 import type { Student } from "@/modules/academy/types/student";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireUser } from "@/shared/auth/session";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Shared auth actions (/signup, /account/profile). Login itself is handled by
 // the Auth.js credentials provider, not a custom action. Password hashing is
 // applied inside studentService via the shared auth layer.
 
 export async function signupAction(input: unknown): Promise<ActionResult<Student>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.signup,
     schema: signupSchema,
     input,
+    emailOf: (data) => data.email,
     handler: (data) => studentService.registerStudent(data),
   });
 }
@@ -28,9 +32,11 @@ export async function signupAction(input: unknown): Promise<ActionResult<Student
 // the email is registered and even if the email send fails. Delivery/infra
 // errors are logged server-side only. Only a malformed email is surfaced.
 export async function requestPasswordResetAction(input: unknown): Promise<ActionResult<null>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.passwordReset,
     schema: forgotPasswordSchema,
     input,
+    emailOf: (data) => data.email,
     handler: async ({ email }) => {
       try {
         await passwordResetService.requestReset(email);

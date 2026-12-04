@@ -31,6 +31,10 @@ import {
   submitHealthFormAction,
 } from "@/modules/health/server/actions/healthFormActions";
 import { renderHealthFormAdminNotice, renderHealthFormReceipt } from "@/modules/marketing/templates/healthFormEmails";
+import { publicFormLimiter } from "@/shared/abuse/publicAction";
+
+// What a real browser adds to every public submission (see shared/abuse).
+const HUMAN = { hp_website: "", formElapsedMs: 8000 };
 
 const ANSWERS = {
   firstName: "Ada",
@@ -53,6 +57,7 @@ const RAW_FORM = {
 };
 
 beforeEach(() => {
+  publicFormLimiter.reset();
   vi.resetAllMocks();
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.test");
   vi.mocked(healthFormRepository.createHealthFormSubmission).mockResolvedValue({ id: "hf_1" });
@@ -123,7 +128,7 @@ describe("markReviewed", () => {
 
 describe("actions", () => {
   it("public submit stores the form in the request language and returns only an id", async () => {
-    const result = await submitHealthFormAction(RAW_FORM);
+    const result = await submitHealthFormAction({ ...RAW_FORM, ...HUMAN });
     expect(result).toEqual({ ok: true, data: { id: "hf_1" } });
     expect(healthFormRepository.createHealthFormSubmission).toHaveBeenCalledWith(
       expect.objectContaining({ locale: "fa" })
@@ -131,7 +136,7 @@ describe("actions", () => {
   });
 
   it("public submit returns field codes and stores nothing when invalid", async () => {
-    const result = await submitHealthFormAction({ ...RAW_FORM, consents: [] });
+    const result = await submitHealthFormAction({ ...HUMAN, ...RAW_FORM, consents: [] });
     expect(result).toMatchObject({ ok: false, code: "VALIDATION_ERROR", fieldErrors: { consents: ["consent"] } });
     expect(healthFormRepository.createHealthFormSubmission).not.toHaveBeenCalled();
   });

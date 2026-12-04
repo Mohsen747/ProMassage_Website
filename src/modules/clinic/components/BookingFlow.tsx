@@ -204,6 +204,7 @@ export default function BookingFlow({
           formError={flow.formError}
           fieldErrors={flow.fieldErrors}
           submitLabel="Confirm booking"
+          honeypotRef={flow.honeypotRef}
           onSubmit={flow.submit}
         />
       </Step>

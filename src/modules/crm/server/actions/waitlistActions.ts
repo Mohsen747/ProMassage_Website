@@ -9,13 +9,17 @@ import * as waitlistService from "@/modules/crm/services/waitlistService";
 import type { WaitlistEntry } from "@/modules/crm/types/waitlist";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Public waitlist submission (/academy/schedule) + admin status update.
 
 export async function submitWaitlistAction(input: unknown): Promise<ActionResult<WaitlistEntry>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.waitlist,
     schema: waitlistFormSchema,
     input,
+    emailOf: (form) => form.email,
     handler: (form) => waitlistService.submitWaitlist(form),
   });
 }

@@ -263,6 +263,12 @@ const core = {
     unavailable:
       "La réservation en ligne n'est pas disponible pour le moment. Appelez la clinique et nous vous trouverons une plage horaire.",
   },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "Nous n'avons pas pu envoyer ce formulaire pour le moment. Veuillez patienter quelques minutes et réessayer, ou appeler la clinique.",
+  },
 } as const;
 
 export default core;

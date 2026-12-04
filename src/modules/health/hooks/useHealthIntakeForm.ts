@@ -8,6 +8,8 @@ import {
   isFieldVisible,
 } from "@/modules/health/validators/healthFormSchema";
 import type { HealthFieldDefinition } from "@/modules/health/types/healthForm";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
+import { SUBMISSION_REJECTED } from "@/shared/abuse/formGuardFields";
 
 // Client state for the health intake form. Values are kept in state (not read
 // from the DOM on submit) because conditional fields must appear as soon as
@@ -21,8 +23,11 @@ export function useHealthIntakeForm() {
   const [signature, setSignature] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<"summary" | "generic" | null>(null);
+  // Server-provided, already localized text (the abuse guard's neutral refusal).
+  const [serverMessage, setServerMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   function setValue(fieldId: string, value: string): void {
     setValues((current) => ({ ...current, [fieldId]: value }));
@@ -47,11 +52,13 @@ export function useHealthIntakeForm() {
   function submit(): void {
     setFieldErrors({});
     setFormError(null);
+    setServerMessage(null);
     startTransition(async () => {
       const result = await submitHealthFormAction({
         ...values,
         [CONSENTS_KEY]: consents,
         [SIGNATURE_KEY]: signature,
+        ...guardFields(),
       });
       if (result.ok) {
         setSubmitted(true);
@@ -59,6 +66,7 @@ export function useHealthIntakeForm() {
         return;
       }
       if (!result.fieldErrors) {
+        if (result.code === SUBMISSION_REJECTED) setServerMessage(result.error);
         setFormError("generic");
         return;
       }
@@ -78,6 +86,8 @@ export function useHealthIntakeForm() {
     setSignature,
     fieldErrors,
     formError,
+    serverMessage,
+    honeypotRef,
     submitted,
     pending,
     setValue,

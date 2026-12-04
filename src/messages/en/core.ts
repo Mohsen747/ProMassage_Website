@@ -262,6 +262,12 @@ const core = {
     unavailable:
       "Online booking is not available right now. Please call the clinic and we'll find you a time.",
   },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "We couldn't send this right now. Please wait a few minutes and try again, or call the clinic.",
+  },
 } as const;
 
 export default core;

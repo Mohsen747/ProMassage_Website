@@ -7,14 +7,18 @@ import { idSchema } from "@/shared/validators/common";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Public submission of the health intake form, and the admin "reviewed" flag.
 // The public action returns only an id — never echoes health data back.
 
 export async function submitHealthFormAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.healthForm,
     schema: healthFormSchema,
     input,
+    emailOf: (form) => (typeof form.answers.email === "string" ? form.answers.email : null),
     handler: async (form) => healthFormService.submitHealthForm(form, await getRequestLocaleSafe()),
   });
 }

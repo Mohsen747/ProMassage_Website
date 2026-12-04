@@ -13,6 +13,7 @@ Anything that does **not** fit that shape belongs here instead.
 | `db/` | `prismaClient.ts` — the singleton Prisma client. Only repositories import it. |
 | `validators/` | Zod primitives reused across modules (id, email, pagination, phone). |
 | `actions/` | `actionResult.ts` — `ActionResult<T>` + `runAction` used by every module's server actions. |
+| `abuse/` | Spam/abuse guard for public forms: `runPublicAction` (honeypot, time-to-submit, per-IP and per-email limits), `useFormGuard` + `HoneypotField` for the client. See `docs/abuse-protection.md`. |
 | `errors/` | `appError.ts` — `AppError`, the base class module errors extend so `runAction` can recognize them without importing any module. |
 
 Existing shared infrastructure that predates this layer and remains shared:

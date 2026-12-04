@@ -38,6 +38,10 @@ import {
 import { submitBookingAction } from "@/modules/clinic/server/actions/bookingActions";
 import { cancelBookingAction } from "@/modules/clinic/server/actions/cancellationActions";
 import { setAppointmentStatusAction } from "@/modules/clinic/server/actions/appointmentAdminActions";
+import { publicFormLimiter } from "@/shared/abuse/publicAction";
+
+// What a real browser adds to every public submission (see shared/abuse).
+const HUMAN = { hp_website: "", formElapsedMs: 8000 };
 
 const APPOINTMENT = {
   id: "appt_1",
@@ -77,6 +81,7 @@ const BOOKING_INPUT = {
 };
 
 beforeEach(() => {
+  publicFormLimiter.reset();
   vi.resetAllMocks();
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.test");
   vi.mocked(emailService.sendBookingConfirmation).mockResolvedValue("sent");
@@ -130,7 +135,7 @@ describe("notifyBookingCancelled", () => {
 describe("submitBookingAction", () => {
   it("stores the request locale and sends emails after booking", async () => {
     vi.mocked(appointmentService.bookAppointment).mockResolvedValue(CONFIRMATION);
-    const result = await submitBookingAction(BOOKING_INPUT);
+    const result = await submitBookingAction({ ...BOOKING_INPUT, ...HUMAN });
     expect(result.ok).toBe(true);
     expect(appointmentService.bookAppointment).toHaveBeenCalledWith(
       expect.anything(),
@@ -144,12 +149,12 @@ describe("submitBookingAction", () => {
     vi.mocked(appointmentService.bookAppointment).mockResolvedValue(CONFIRMATION);
     vi.mocked(emailService.sendBookingConfirmation).mockResolvedValue("failed");
     vi.mocked(emailService.sendTherapistBookingAlert).mockResolvedValue("failed");
-    expect((await submitBookingAction(BOOKING_INPUT)).ok).toBe(true);
+    expect((await submitBookingAction({ ...BOOKING_INPUT, ...HUMAN })).ok).toBe(true);
   });
 
   it("sends nothing when the booking itself fails", async () => {
     vi.mocked(appointmentService.bookAppointment).mockRejectedValue(new SlotUnavailableError());
-    const result = await submitBookingAction(BOOKING_INPUT);
+    const result = await submitBookingAction({ ...BOOKING_INPUT, ...HUMAN });
     expect(result).toMatchObject({ ok: false, code: "SLOT_UNAVAILABLE" });
     expect(emailService.sendBookingConfirmation).not.toHaveBeenCalled();
   });

@@ -6,6 +6,8 @@ import type { CancellationPreview } from "@/modules/clinic/services/cancellation
 import type { Appointment } from "@/modules/clinic/types/appointment";
 import * as bookingNotificationService from "@/modules/clinic/services/bookingNotificationService";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Self-serve cancellation via the emailed link. The 64-hex token is the whole
 // credential — there is no login on this path by design — so both actions
@@ -35,7 +37,10 @@ export async function previewCancellationAction(
  * `runAction` surfaces it verbatim, so the page renders it as-is.
  */
 export async function cancelBookingAction(input: unknown): Promise<ActionResult<Appointment>> {
-  return runAction({
+  // Per-IP limit only: the button has no inputs to trap, and each cancel emails
+  // the client and the therapist.
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.cancellation,
     schema: cancelByTokenSchema,
     input,
     handler: async (form) => {

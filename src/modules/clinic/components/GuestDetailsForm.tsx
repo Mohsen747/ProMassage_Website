@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
+import HoneypotField from "@/shared/abuse/HoneypotField";
 import type { GuestDetails } from "@/modules/clinic/hooks/useBookingFlow";
 
 interface GuestDetailsFormProps {
@@ -9,6 +10,7 @@ interface GuestDetailsFormProps {
   formError: string | null;
   fieldErrors: Record<string, string[]>;
   submitLabel: string;
+  honeypotRef: RefObject<HTMLInputElement>;
   onSubmit: (guest: GuestDetails) => void;
 }
 
@@ -37,6 +39,7 @@ export default function GuestDetailsForm({
   formError,
   fieldErrors,
   submitLabel,
+  honeypotRef,
   onSubmit,
 }: GuestDetailsFormProps) {
   const [guest, setGuest] = useState<GuestDetails>(EMPTY);
@@ -52,7 +55,8 @@ export default function GuestDetailsForm({
   const firstFieldError = (name: string): string | null => fieldErrors[name]?.[0] ?? null;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
+      <HoneypotField inputRef={honeypotRef} />
       {formError ? (
         <p
           role="alert"

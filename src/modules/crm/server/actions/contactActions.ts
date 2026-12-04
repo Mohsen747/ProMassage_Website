@@ -10,6 +10,8 @@ import type { ContactMessage } from "@/modules/crm/types/contactMessage";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Public /contact submission + admin status update. These used to hand-roll
 // their own result type because `shared/` could not import the academy
@@ -19,9 +21,11 @@ import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 export async function submitContactMessageAction(
   input: unknown
 ): Promise<ActionResult<{ id: string }>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.contact,
     schema: contactMessageFormSchema,
     input,
+    emailOf: (form) => form.email,
     handler: async (form) => {
       const locale = await getRequestLocaleSafe();
       const message = await contactMessageService.submitContactMessage(form, locale);

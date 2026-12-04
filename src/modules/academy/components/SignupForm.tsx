@@ -6,6 +6,8 @@ import { useRouter } from "@/i18n/navigation";
 import { signupAction } from "@/modules/academy/server/actions/authActions";
 import { authRoutes } from "@/shared/auth/routes";
 import FormAlert from "@/shared/auth/FormAlert";
+import HoneypotField from "@/shared/abuse/HoneypotField";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
 import Button from "@/components/ui/Button";
 
 interface SignupFormProps {
@@ -25,6 +27,7 @@ export default function SignupForm({ className }: SignupFormProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -45,7 +48,7 @@ export default function SignupForm({ className }: SignupFormProps) {
     };
 
     startTransition(async () => {
-      const result = await signupAction(payload);
+      const result = await signupAction({ ...payload, ...guardFields() });
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
         setFormError(result.error);
@@ -70,7 +73,8 @@ export default function SignupForm({ className }: SignupFormProps) {
   const firstFieldError = (name: string): string | null => fieldErrors[name]?.[0] ?? null;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={`space-y-5 ${className ?? ""}`}>
+    <form onSubmit={handleSubmit} noValidate className={`relative space-y-5 ${className ?? ""}`}>
+      <HoneypotField inputRef={honeypotRef} />
       {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
 
       <div className="grid gap-5 sm:grid-cols-2">

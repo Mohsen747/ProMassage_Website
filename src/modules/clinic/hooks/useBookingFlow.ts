@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition, type RefObject } from "react";
 import { useRouter } from "@/i18n/navigation";
 import type { ServiceSlug } from "@/data/serviceBase";
 import type { BookableSlot } from "@/modules/clinic/services/availabilityService";
@@ -10,6 +10,7 @@ import {
   submitBookingAction,
 } from "@/modules/clinic/server/actions/bookingActions";
 import { todayInTimezone } from "@/modules/clinic/components/formatBooking";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
 
 // Booking selection state, slot loading and submission. Owns no UI — mirrors
 // `useEnrollmentForm` in the academy module, including validating client-side
@@ -50,6 +51,8 @@ interface UseBookingFlowResult {
   submitting: boolean;
   formError: string | null;
   fieldErrors: Record<string, string[]>;
+  /** Pass to the guest form's `HoneypotField`. */
+  honeypotRef: RefObject<HTMLInputElement>;
   selectPractitioner: (id: string) => void;
   selectService: (slug: ServiceSlug) => void;
   setDate: (date: string) => void;
@@ -76,6 +79,7 @@ export function useBookingFlow({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   // Changing any part of the question invalidates the answer, so the chosen
   // slot is dropped rather than left pointing at a stale list.
@@ -173,7 +177,7 @@ export function useBookingFlow({
     }
 
     startTransition(async () => {
-      const result = await submitBookingAction(parsed.data);
+      const result = await submitBookingAction({ ...parsed.data, ...guardFields() });
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
         setFormError(result.error);
@@ -197,6 +201,7 @@ export function useBookingFlow({
     submitting,
     formError,
     fieldErrors,
+    honeypotRef,
     selectPractitioner,
     selectService,
     setDate,

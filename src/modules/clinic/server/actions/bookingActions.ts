@@ -12,6 +12,8 @@ import type { BookableSlot } from "@/modules/clinic/services/availabilityService
 import * as bookingNotificationService from "@/modules/clinic/services/bookingNotificationService";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
+import { runPublicAction } from "@/shared/abuse/publicAction";
+import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 
 // Public, guest-facing booking API for the Hymus location. No session is read
 // anywhere in this file — clinic booking is deliberately guest-only (README),
@@ -33,9 +35,11 @@ import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 export async function submitBookingAction(
   input: unknown
 ): Promise<ActionResult<BookingConfirmation>> {
-  return runAction({
+  return runPublicAction({
+    policy: SUBMISSION_POLICIES.booking,
     schema: bookAppointmentSchema,
     input,
+    emailOf: (form) => form.clientEmail,
     handler: async (form) => {
       const locale = await getRequestLocaleSafe();
       const confirmation = await appointmentService.bookAppointment(form, new Date(), locale);

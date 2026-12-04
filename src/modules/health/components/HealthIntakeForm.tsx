@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 import FormAlert from "@/shared/auth/FormAlert";
+import HoneypotField from "@/shared/abuse/HoneypotField";
 import HealthFieldInput from "@/modules/health/components/HealthFieldInput";
 import { useHealthIntakeForm } from "@/modules/health/hooks/useHealthIntakeForm";
 import { pickText } from "@/modules/health/services/healthFormDisplay";
@@ -54,10 +55,11 @@ export default function HealthIntakeForm({ locale }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-10" noValidate>
+    <form onSubmit={handleSubmit} className="relative space-y-10" noValidate>
+      <HoneypotField inputRef={form.honeypotRef} />
       <p className="text-sm text-stone-500">{t("requiredHint")}</p>
       {form.formError ? (
-        <FormAlert tone="error">{form.formError === "summary" ? t("errorSummary") : t("genericError")}</FormAlert>
+        <FormAlert tone="error">{form.formError === "summary" ? t("errorSummary") : (form.serverMessage ?? t("genericError"))}</FormAlert>
       ) : null}
 
       {HEALTH_FORM_SECTIONS.map((section) => (

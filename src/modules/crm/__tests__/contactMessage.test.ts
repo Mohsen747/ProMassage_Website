@@ -20,6 +20,10 @@ import * as emailService from "@/modules/marketing/services/emailService";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 import type { ContactMessage } from "@/modules/crm/types/contactMessage";
 import { submitContactMessageAction } from "@/modules/crm/server/actions/contactActions";
+import { publicFormLimiter } from "@/shared/abuse/publicAction";
+
+// What a real browser adds to every public submission (see shared/abuse).
+const HUMAN = { hp_website: "", formElapsedMs: 8000 };
 
 const FORM = {
   name: "Ada Lovelace",
@@ -31,6 +35,7 @@ const FORM = {
 const SAVED = { id: "msg_1", ...FORM, status: "new", createdAt: new Date(0) } as ContactMessage;
 
 beforeEach(() => {
+  publicFormLimiter.reset();
   vi.resetAllMocks();
   vi.mocked(contactMessageRepository.createContactMessage).mockResolvedValue(SAVED);
   vi.mocked(getRequestLocaleSafe).mockResolvedValue("fr");
@@ -40,7 +45,7 @@ beforeEach(() => {
 
 describe("submitContactMessageAction", () => {
   it("saves the message and sends both emails in the page language", async () => {
-    const result = await submitContactMessageAction(FORM);
+    const result = await submitContactMessageAction({ ...FORM, ...HUMAN });
 
     expect(result).toEqual({ ok: true, data: { id: "msg_1" } });
     expect(emailService.sendContactAcknowledgement).toHaveBeenCalledWith({
@@ -56,11 +61,11 @@ describe("submitContactMessageAction", () => {
   it("still succeeds when email is not configured", async () => {
     vi.mocked(emailService.sendContactAcknowledgement).mockResolvedValue("skipped_not_configured");
     vi.mocked(emailService.sendContactAdminNotice).mockResolvedValue("skipped_not_configured");
-    expect((await submitContactMessageAction(FORM)).ok).toBe(true);
+    expect((await submitContactMessageAction({ ...FORM, ...HUMAN })).ok).toBe(true);
   });
 
   it("rejects invalid input without saving or emailing", async () => {
-    const result = await submitContactMessageAction({ ...FORM, email: "not-an-email" });
+    const result = await submitContactMessageAction({ ...HUMAN, ...FORM, email: "not-an-email" });
     expect(result).toMatchObject({ ok: false, code: "VALIDATION_ERROR" });
     expect(contactMessageRepository.createContactMessage).not.toHaveBeenCalled();
     expect(emailService.sendContactAcknowledgement).not.toHaveBeenCalled();
@@ -68,7 +73,7 @@ describe("submitContactMessageAction", () => {
 
   it("does not email when saving fails", async () => {
     vi.mocked(contactMessageRepository.createContactMessage).mockRejectedValue(new Error("db down"));
-    const result = await submitContactMessageAction(FORM);
+    const result = await submitContactMessageAction({ ...FORM, ...HUMAN });
     expect(result).toMatchObject({ ok: false, code: "INTERNAL_ERROR" });
     expect(emailService.sendContactAdminNotice).not.toHaveBeenCalled();
   });

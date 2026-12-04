@@ -3,6 +3,8 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { requestPasswordResetAction } from "@/modules/academy/server/actions/authActions";
 import FormAlert from "@/shared/auth/FormAlert";
+import HoneypotField from "@/shared/abuse/HoneypotField";
+import { useFormGuard } from "@/shared/abuse/useFormGuard";
 import Button from "@/components/ui/Button";
 
 // Input/label styling mirrors ContactForm/LoginForm for a consistent look.
@@ -14,6 +16,7 @@ export default function ForgotPasswordForm() {
   const [submitted, setSubmitted] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const { honeypotRef, guardFields } = useFormGuard();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -23,7 +26,7 @@ export default function ForgotPasswordForm() {
     const email = String(data.get("email") ?? "").trim();
 
     startTransition(async () => {
-      const result = await requestPasswordResetAction({ email });
+      const result = await requestPasswordResetAction({ email, ...guardFields() });
       if (!result.ok) {
         // Only a malformed email surfaces here — existence is never revealed.
         setFieldError(result.fieldErrors?.email?.[0] ?? result.error);
@@ -44,7 +47,8 @@ export default function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="relative space-y-5" noValidate>
+      <HoneypotField inputRef={honeypotRef} />
       {fieldError ? <FormAlert tone="error">{fieldError}</FormAlert> : null}
 
       <div>

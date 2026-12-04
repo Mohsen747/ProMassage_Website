@@ -265,6 +265,12 @@ const core = {
     unavailable:
       "رزرو آنلاین در حال حاضر ممکن نیست. لطفاً با کلینیک تماس بگیرید تا وقت مناسبی برای شما پیدا کنیم.",
   },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "در حال حاضر ارسال این فرم ممکن نشد. لطفاً چند دقیقه صبر کنید و دوباره تلاش کنید، یا با کلینیک تماس بگیرید.",
+  },
 } as const;
 
 export default core;
