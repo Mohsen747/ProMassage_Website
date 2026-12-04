@@ -42,6 +42,8 @@ enrollment confirmation), `modules/clinic` (booking emails) and `modules/crm`
 | Booking cancelled | therapist | English | `sendTherapistCancellation` |
 | Academy enrollment created | student | page language | `sendEnrollmentConfirmation` (no price shown) |
 | Password reset requested | user | English | `sendPasswordResetEmail` |
+| Health form submitted | client | page language | `sendHealthFormReceipt` (no health data) |
+| Health form submitted | `ADMIN_NOTIFICATION_EMAIL` | English | `sendHealthFormAdminNotice` ("First L." + admin link only) |
 
 Client-facing copy lives in `templates/copy/{en,fr,fa}.ts`, typed by
 `EmailCopy`, so a string cannot be missing in one language. FR and FA are
@@ -70,6 +72,7 @@ name, or body text. Password reset keeps its original throwing contract.
 | `services/safeDelivery.ts` | Best-effort delivery wrapper |
 | `server/email/resendClient.ts` | Resend transport — lazy client, `EMAIL_FROM` sender |
 | `services/emailService.ts` | Every send function other modules call |
+| `services/healthFormEmailService.ts` · `templates/healthFormEmails.ts` · `types/healthFormEmail.ts` | Health form receipt + staff notice; never carry health answers |
 
 Env (add to `.env.example`):
 

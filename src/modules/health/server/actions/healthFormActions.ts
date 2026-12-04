@@ -1,0 +1,34 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { healthFormSchema } from "@/modules/health/validators/healthFormSchema";
+import * as healthFormService from "@/modules/health/services/healthFormService";
+import { idSchema } from "@/shared/validators/common";
+import { runAction, type ActionResult } from "@/shared/actions/actionResult";
+import { requireRole } from "@/shared/auth/session";
+import { getRequestLocaleSafe } from "@/i18n/requestLocale";
+
+// Public submission of the health intake form, and the admin "reviewed" flag.
+// The public action returns only an id — never echoes health data back.
+
+export async function submitHealthFormAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+  return runAction({
+    schema: healthFormSchema,
+    input,
+    handler: async (form) => healthFormService.submitHealthForm(form, await getRequestLocaleSafe()),
+  });
+}
+
+export async function markHealthFormReviewedAction(id: string): Promise<ActionResult<{ id: string }>> {
+  const admin = await requireRole("admin");
+  return runAction({
+    schema: idSchema,
+    input: id,
+    handler: async (submissionId) => {
+      await healthFormService.markReviewed(submissionId, admin.id);
+      revalidatePath("/admin/health-forms");
+      revalidatePath(`/admin/health-forms/${submissionId}`);
+      return { id: submissionId };
+    },
+  });
+}

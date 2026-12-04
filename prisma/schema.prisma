@@ -54,6 +54,7 @@ model User {
   issuedCertificates   Certificate[]    @relation("CertificateIssuedBy")
   authoredCourses      Course[]         @relation("CourseCreatedBy")
   collectedPayments    BookingPayment[] @relation("BookingPaymentCollectedBy")
+  reviewedHealthForms  HealthFormSubmission[] @relation("HealthFormReviewedBy")
 
   // Relations (Clinic module — optional practitioner profile, no login required)
   practitioner Practitioner?
@@ -800,4 +801,59 @@ model BookingPayment {
   // Drives the unpaid-bookings reconciliation view in admin.
   @@index([status])
   @@index([collectedByUserId])
+}
+
+// ===========================================================================
+// HEALTH MODULE — src/modules/health/
+//
+// Client health intake forms (sensitive personal health information). Kept in
+// its own module so access, logging and retention rules can be read in one
+// place (src/modules/health/README.md). Only admins can read submissions.
+// ===========================================================================
+
+enum HealthFormStatus {
+  new
+  reviewed
+}
+
+// ---------------------------------------------------------------------------
+// HealthFormSubmission: one completed intake form.
+//
+// Identity/contact fields are columns (for listing and lookup); the health
+// answers are a JSON object keyed by field id from
+// src/modules/health/config/healthFormFields.ts, so the field list can change
+// after review of the paper form WITHOUT a migration. `formVersion` records
+// which version of that field list the client saw.
+// ---------------------------------------------------------------------------
+
+model HealthFormSubmission {
+  id String @id @default(cuid())
+
+  formVersion String
+  locale      String @default("en")
+
+  firstName   String
+  lastName    String
+  email       String
+  phone       String
+  dateOfBirth DateTime @db.Date
+
+  // Health answers — SENSITIVE. Never log, never email.
+  answers Json
+
+  // Consent as given at submission time.
+  consentGiven  Boolean
+  signatureName String
+  signedAt      DateTime
+
+  status       HealthFormStatus @default(new)
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?            @relation("HealthFormReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
 }
