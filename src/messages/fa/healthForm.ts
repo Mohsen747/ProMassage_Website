@@ -24,6 +24,11 @@ const healthForm = {
     consent: "لطفاً همه‌ی موارد را تأیید کنید.",
     signature: "برای امضا، نام کامل خود را تایپ کنید.",
   },
+  // Shown instead of the form while HEALTH_FORM_ENABLED is off (pre-launch).
+  comingSoon: {
+    title: "به‌زودی",
+    body: "فرم سلامت آنلاین به‌زودی در اینجا در دسترس خواهد بود.",
+  },
 } as const;
 
 export default healthForm;

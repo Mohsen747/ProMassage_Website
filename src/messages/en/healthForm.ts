@@ -23,6 +23,11 @@ const healthForm = {
     consent: "Please accept every statement.",
     signature: "Type your full name to sign.",
   },
+  // Shown instead of the form while HEALTH_FORM_ENABLED is off (pre-launch).
+  comingSoon: {
+    title: "Coming soon",
+    body: "The online health form will be available here soon.",
+  },
 } as const;
 
 export default healthForm;

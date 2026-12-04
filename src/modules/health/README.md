@@ -14,6 +14,17 @@ feature, not suggestions.
 | `/admin/health-forms/[id]` | admin | One submission, with "Mark as reviewed" (stores who and when). |
 | `/admin/health-forms/qr` | admin | Printable QR codes (EN and FA) for reception. |
 
+## Launch guard — off until `HEALTH_FORM_ENABLED=true`
+
+The public form is closed until the launch checklist
+(`docs/health-form-launch-checklist.md`) is complete and the environment
+variable `HEALTH_FORM_ENABLED` is set to `true`. While closed
+(`config/launchFlag.ts`): the public page shows a neutral "coming soon"
+notice, `submitHealthFormAction` refuses every submission
+(`HEALTH_FORM_CLOSED`) before validating, storing or emailing anything, and the
+QR admin page shows no codes. Unset means off on every deployment and on only
+under `next dev`. Admin list and detail pages work either way.
+
 ## Changing the form
 
 Edit **`config/healthFormFields.ts`** only. The page, validation
@@ -23,7 +34,8 @@ is needed. Bump `HEALTH_FORM_VERSION` on every change; never rename an existing
 `id` (old answers keep the old key and appear under "Other answers").
 
 The consent statements in that file are **placeholders** and must be replaced
-with approved wording before launch. Persian labels need a native review.
+with approved wording before launch. Persian labels need a native review. Every
+open decision is listed in `docs/health-form-launch-checklist.md`.
 
 ## Privacy rules
 

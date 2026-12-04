@@ -56,6 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   publicFormLimiter.reset();
+  vi.stubEnv("HEALTH_FORM_ENABLED", "true");
   requestHeaders.clear();
   requestHeaders.set("x-forwarded-for", "203.0.113.7, 10.0.0.1");
   vi.mocked(contactMessageService.submitContactMessage).mockResolvedValue({ id: "m1" } as ContactMessage);

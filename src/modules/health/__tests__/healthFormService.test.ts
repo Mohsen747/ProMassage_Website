@@ -60,6 +60,7 @@ beforeEach(() => {
   publicFormLimiter.reset();
   vi.resetAllMocks();
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.test");
+  vi.stubEnv("HEALTH_FORM_ENABLED", "true");
   vi.mocked(healthFormRepository.createHealthFormSubmission).mockResolvedValue({ id: "hf_1" });
   vi.mocked(healthFormEmailService.sendHealthFormReceipt).mockResolvedValue("sent");
   vi.mocked(healthFormEmailService.sendHealthFormAdminNotice).mockResolvedValue("sent");

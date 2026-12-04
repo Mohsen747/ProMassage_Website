@@ -9,11 +9,18 @@ import { requireRole } from "@/shared/auth/session";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 import { runPublicAction } from "@/shared/abuse/publicAction";
 import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
+import { isHealthFormEnabled } from "@/modules/health/config/launchFlag";
+import { HealthFormClosedError } from "@/modules/health/constants/errors";
 
 // Public submission of the health intake form, and the admin "reviewed" flag.
 // The public action returns only an id — never echoes health data back.
 
 export async function submitHealthFormAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+  // Launch guard first: while the form is closed nothing is validated, stored or emailed.
+  if (!isHealthFormEnabled()) {
+    const closed = new HealthFormClosedError();
+    return { ok: false, error: closed.message, code: closed.code };
+  }
   return runPublicAction({
     policy: SUBMISSION_POLICIES.healthForm,
     schema: healthFormSchema,

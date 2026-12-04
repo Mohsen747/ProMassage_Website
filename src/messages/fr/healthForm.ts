@@ -26,6 +26,11 @@ const healthForm = {
     consent: "Veuillez accepter chaque énoncé.",
     signature: "Tapez votre nom complet pour signer.",
   },
+  // Shown instead of the form while HEALTH_FORM_ENABLED is off (pre-launch).
+  comingSoon: {
+    title: "Bientôt disponible",
+    body: "Le formulaire de santé en ligne sera bientôt disponible ici.",
+  },
 } as const;
 
 export default healthForm;
