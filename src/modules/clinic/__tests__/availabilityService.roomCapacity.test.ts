@@ -130,6 +130,7 @@ function otherPractitionerAppointment(
     clientEmail: "other@example.com",
     clientPhone: "514-555-0199",
     clientNotes: null,
+    clientLocale: "en",
     confirmationCode: id.toUpperCase().padEnd(8, "X").slice(0, 8),
     cancellationToken: id.padEnd(64, "b").slice(0, 64),
     createdAt: new Date("2026-08-01T00:00:00Z"),

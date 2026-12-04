@@ -113,6 +113,7 @@ const APPOINTMENT: Appointment = {
   clientEmail: "ada@example.com",
   clientPhone: "514-555-0100",
   clientNotes: "Prefers firm pressure",
+  clientLocale: "en",
   confirmationCode: "H7K2M9PQ",
   cancellationToken: "a".repeat(64),
   createdAt: new Date("2026-08-01T00:00:00Z"),

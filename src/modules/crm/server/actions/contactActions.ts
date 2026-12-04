@@ -9,6 +9,7 @@ import * as contactMessageService from "@/modules/crm/services/contactMessageSer
 import type { ContactMessage } from "@/modules/crm/types/contactMessage";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
+import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 
 // Public /contact submission + admin status update. These used to hand-roll
 // their own result type because `shared/` could not import the academy
@@ -22,7 +23,8 @@ export async function submitContactMessageAction(
     schema: contactMessageFormSchema,
     input,
     handler: async (form) => {
-      const message = await contactMessageService.submitContactMessage(form);
+      const locale = await getRequestLocaleSafe();
+      const message = await contactMessageService.submitContactMessage(form, locale);
       return { id: message.id };
     },
   });

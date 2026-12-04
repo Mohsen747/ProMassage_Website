@@ -24,16 +24,20 @@ page or form component
    validators/*            # Zod schemas for every external input
 ```
 
-No `server/transport/` layer (the marketing module's shape) — CRM has no outbound
-provider; it only persists.
+No `server/transport/` layer — CRM owns no email provider. When a contact
+message is saved, `contactMessageService` asks the Marketing module to send the
+sender an acknowledgement (page language) and the clinic a staff notice
+(`ADMIN_NOTIFICATION_EMAIL`). Both are best-effort: the message is persisted
+first, and a mail failure never fails the submission.
 
-## Boundary — leaf module (CONTRIBUTING.md §15)
+## Boundary (CONTRIBUTING.md §15)
 
-CRM imports from **no other module**. Its only dependencies are `shared/`
+CRM imports exactly one module: **`modules/marketing/`** (outbound email), itself
+a leaf that imports nothing back. Otherwise its dependencies are `shared/`
 (`db/prismaClient`, `auth/session`, `validators/common`, `actions/actionResult`),
-Prisma, and the framework. It therefore qualifies for the §15 leaf-module
-exception, on the same terms as `modules/marketing/`: any module may import CRM
-directly, and CRM must never import a consumer back.
+`src/lib/siteUrl`, `src/i18n/requestLocale`, Prisma, and the framework. Any
+module may still import CRM directly, and CRM must never import a consumer back;
+the dependency chain stays one-way (`clinic → crm → marketing`).
 
 One caveat: `Waitlist.courseId` is a nullable FK to the Academy module's
 `Course` table. That relation exists **only at the database level** — no CRM code

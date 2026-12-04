@@ -1,0 +1,75 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// Contact form: the message is persisted, then the sender gets an
+// acknowledgement in the page language and the clinic gets a staff notice.
+// Email outcomes never change the result of the submission.
+
+vi.mock("@/modules/crm/repositories/contactMessageRepository", () => ({
+  createContactMessage: vi.fn(),
+}));
+vi.mock("@/modules/marketing/services/emailService", () => ({
+  sendContactAcknowledgement: vi.fn(),
+  sendContactAdminNotice: vi.fn(),
+}));
+vi.mock("@/i18n/requestLocale", () => ({ getRequestLocaleSafe: vi.fn() }));
+vi.mock("@/shared/auth/session", () => ({ requireRole: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+import * as contactMessageRepository from "@/modules/crm/repositories/contactMessageRepository";
+import * as emailService from "@/modules/marketing/services/emailService";
+import { getRequestLocaleSafe } from "@/i18n/requestLocale";
+import type { ContactMessage } from "@/modules/crm/types/contactMessage";
+import { submitContactMessageAction } from "@/modules/crm/server/actions/contactActions";
+
+const FORM = {
+  name: "Ada Lovelace",
+  email: "ada@example.test",
+  phone: "514-555-0100",
+  message: "Do you offer gift cards?",
+};
+
+const SAVED = { id: "msg_1", ...FORM, status: "new", createdAt: new Date(0) } as ContactMessage;
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(contactMessageRepository.createContactMessage).mockResolvedValue(SAVED);
+  vi.mocked(getRequestLocaleSafe).mockResolvedValue("fr");
+  vi.mocked(emailService.sendContactAcknowledgement).mockResolvedValue("sent");
+  vi.mocked(emailService.sendContactAdminNotice).mockResolvedValue("sent");
+});
+
+describe("submitContactMessageAction", () => {
+  it("saves the message and sends both emails in the page language", async () => {
+    const result = await submitContactMessageAction(FORM);
+
+    expect(result).toEqual({ ok: true, data: { id: "msg_1" } });
+    expect(emailService.sendContactAcknowledgement).toHaveBeenCalledWith({
+      to: "ada@example.test",
+      name: "Ada Lovelace",
+      locale: "fr",
+    });
+    expect(emailService.sendContactAdminNotice).toHaveBeenCalledWith(
+      expect.objectContaining({ message: FORM.message, email: FORM.email })
+    );
+  });
+
+  it("still succeeds when email is not configured", async () => {
+    vi.mocked(emailService.sendContactAcknowledgement).mockResolvedValue("skipped_not_configured");
+    vi.mocked(emailService.sendContactAdminNotice).mockResolvedValue("skipped_not_configured");
+    expect((await submitContactMessageAction(FORM)).ok).toBe(true);
+  });
+
+  it("rejects invalid input without saving or emailing", async () => {
+    const result = await submitContactMessageAction({ ...FORM, email: "not-an-email" });
+    expect(result).toMatchObject({ ok: false, code: "VALIDATION_ERROR" });
+    expect(contactMessageRepository.createContactMessage).not.toHaveBeenCalled();
+    expect(emailService.sendContactAcknowledgement).not.toHaveBeenCalled();
+  });
+
+  it("does not email when saving fails", async () => {
+    vi.mocked(contactMessageRepository.createContactMessage).mockRejectedValue(new Error("db down"));
+    const result = await submitContactMessageAction(FORM);
+    expect(result).toMatchObject({ ok: false, code: "INTERNAL_ERROR" });
+    expect(emailService.sendContactAdminNotice).not.toHaveBeenCalled();
+  });
+});

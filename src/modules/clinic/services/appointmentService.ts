@@ -12,6 +12,7 @@ import * as practitionerRepository from "@/modules/clinic/repositories/practitio
 import { NotFoundError } from "@/modules/clinic/constants/errors";
 import { assertSlotAvailable } from "@/modules/clinic/services/availabilityService";
 import { getServiceSnapshot } from "@/modules/clinic/services/serviceCatalog";
+import { routing, type AppLocale } from "@/i18n/routing";
 
 // Booking orchestration — the CRITICAL clinic flow, and the one that must carry
 // unit tests (CONTRIBUTING.md §16). Availability rules live in
@@ -42,10 +43,14 @@ export interface BookingConfirmation {
  *
  * Price, duration and English name are snapshot from `serviceBase.ts` here and
  * never re-read, so a later catalog change cannot rewrite a past booking.
+ *
+ * `clientLocale` is the site language the booking was made in (server-derived,
+ * never a form field); every later email about this appointment uses it.
  */
 export async function bookAppointment(
   input: BookAppointmentInput,
-  now: Date = new Date()
+  now: Date = new Date(),
+  clientLocale: AppLocale = routing.defaultLocale
 ): Promise<BookingConfirmation> {
   const slot = await assertSlotAvailable(
     {
@@ -80,6 +85,7 @@ export async function bookAppointment(
       clientEmail: input.clientEmail,
       clientPhone: input.clientPhone,
       clientNotes: input.clientNotes ?? null,
+      clientLocale,
     },
     { amountCents: snapshot.priceCents, currency: snapshot.currency }
   );

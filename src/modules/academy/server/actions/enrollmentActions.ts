@@ -3,6 +3,8 @@
 import { enrollmentFormSchema } from "@/modules/academy/validators/enrollmentSchema";
 import * as enrollmentService from "@/modules/academy/services/enrollmentService";
 import * as studentService from "@/modules/academy/services/studentService";
+import * as enrollmentNotificationService from "@/modules/academy/services/enrollmentNotificationService";
+import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 import type { Enrollment } from "@/modules/academy/types/enrollment";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole, requireUser } from "@/shared/auth/session";
@@ -20,7 +22,14 @@ export async function submitEnrollmentAction(input: unknown): Promise<ActionResu
       // Kept as a service call so the action stays thin (CONTRIBUTING.md §6).
       void studentService;
       const user = await requireUser();
-      return enrollmentService.createEnrollment({ form, studentId: user.id });
+      const enrollment = await enrollmentService.createEnrollment({ form, studentId: user.id });
+      // Best-effort confirmation email; never fails the enrollment.
+      await enrollmentNotificationService.notifyEnrollmentCreated(
+        enrollment,
+        { email: user.email, firstName: user.firstName },
+        await getRequestLocaleSafe()
+      );
+      return enrollment;
     },
   });
 }

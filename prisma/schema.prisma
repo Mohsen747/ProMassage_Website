@@ -714,6 +714,9 @@ model Appointment {
   clientEmail     String
   clientPhone     String
   clientNotes     String? @db.Text
+  // Site language at booking time ("en" | "fr" | "fa") — the language of every
+  // email about this appointment, including ones an admin triggers later.
+  clientLocale    String  @default("en")
 
   // Shown to the client; used for the public confirmation page lookup.
   confirmationCode String @unique

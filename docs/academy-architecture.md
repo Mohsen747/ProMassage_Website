@@ -1,7 +1,18 @@
 # ProMassage Academy — Academy Module Architecture
 
-Status: **Scaffold delivered (no packages installed, no DB migrated).** Everything
-below is written and reviewable; activation steps are listed at the end.
+Status (updated 2026-12-04): **Implemented and in use on the feature branch.**
+Packages are installed, migrations exist under `prisma/migrations/`, and the
+student (`/account/*`) and admin (`/admin/*`) pages are built. Sections 5–7 below
+are the ORIGINAL scaffold notes, kept for history. What is still unfinished:
+
+- **Attendance** — `attendanceRepository` functions still throw "not implemented";
+  there is no `/admin/attendance` page.
+- **Certificates** — issuing works and renders at `/certificates/[number]`, but
+  `generateCertificatePdf` is a no-op and `revokeCertificate` throws.
+- **Public schedule** — `/academy/schedule` shows "dates TBA" and a waitlist; it
+  does not read `CourseIntake` rows yet.
+- **Emails** — enrollment now sends a confirmation email (page language, no
+  price) via the Marketing module, best-effort (`enrollmentNotificationService`).
 
 Defaults chosen (override any of these — see **Open Decisions**):
 **Prisma + PostgreSQL** · **Auth.js / NextAuth v5** · **Square (behind a `PaymentGateway` interface)**.

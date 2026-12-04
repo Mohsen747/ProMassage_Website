@@ -16,3 +16,89 @@ export interface PasswordResetEmailArgs {
   firstName: string;
   resetUrl: string;
 }
+
+/** Languages an email can be written in — the site's locales. */
+export type EmailLocale = "en" | "fr" | "fa";
+
+const EMAIL_LOCALES: readonly EmailLocale[] = ["en", "fr", "fa"];
+
+/** Narrow a stored/requested locale; anything unknown falls back to English. */
+export function toEmailLocale(value: string | null | undefined): EmailLocale {
+  return EMAIL_LOCALES.find((locale) => locale === value) ?? "en";
+}
+
+/**
+ * What happened to one notification. Delivery is best-effort: the user's action
+ * (booking, enrolling, sending a message) has already succeeded either way.
+ */
+export type EmailDeliveryOutcome =
+  | "sent"
+  | "skipped_not_configured"
+  | "skipped_no_recipient"
+  | "failed";
+
+export interface ContactAcknowledgementArgs {
+  to: string;
+  name: string;
+  locale: EmailLocale;
+}
+
+export interface ContactAdminNoticeArgs {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  adminUrl: string;
+}
+
+/** Facts about one appointment shared by every booking email. */
+export interface BookingEmailDetails {
+  clientFirstName: string;
+  clientLastName: string;
+  serviceName: string;
+  practitionerName: string;
+  startsAt: Date;
+  timezone: string;
+  locationName: string;
+  locationAddress: string;
+  priceCents: number;
+  currency: string;
+  confirmationCode: string;
+}
+
+export interface BookingConfirmationArgs {
+  to: string;
+  locale: EmailLocale;
+  details: BookingEmailDetails;
+  confirmationUrl: string;
+  cancelUrl: string;
+  cancelCutoffHours: number;
+}
+
+export interface TherapistBookingAlertArgs {
+  to: string;
+  details: BookingEmailDetails;
+  clientEmail: string;
+  clientPhone: string;
+  clientNotes: string | null;
+}
+
+export interface BookingCancellationArgs {
+  to: string;
+  locale: EmailLocale;
+  details: BookingEmailDetails;
+  bookUrl: string;
+}
+
+export interface TherapistCancellationArgs {
+  to: string;
+  details: BookingEmailDetails;
+}
+
+export interface EnrollmentConfirmationArgs {
+  to: string;
+  locale: EmailLocale;
+  firstName: string;
+  courseName: string;
+  accountUrl: string;
+}

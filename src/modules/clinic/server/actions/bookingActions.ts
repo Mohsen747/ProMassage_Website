@@ -9,7 +9,9 @@ import * as appointmentService from "@/modules/clinic/services/appointmentServic
 import * as availabilityService from "@/modules/clinic/services/availabilityService";
 import type { BookingConfirmation } from "@/modules/clinic/services/appointmentService";
 import type { BookableSlot } from "@/modules/clinic/services/availabilityService";
+import * as bookingNotificationService from "@/modules/clinic/services/bookingNotificationService";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
+import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 
 // Public, guest-facing booking API for the Hymus location. No session is read
 // anywhere in this file — clinic booking is deliberately guest-only (README),
@@ -23,6 +25,10 @@ import { runAction, type ActionResult } from "@/shared/actions/actionResult";
  * Submit a booking. `startsAt` comes from a slot this same module produced, but
  * `bookAppointment` re-checks it against live availability regardless, so a
  * tampered instant is rejected rather than trusted.
+ *
+ * The page language is read server-side and stored on the appointment; the
+ * confirmation + therapist emails go out after the booking is committed and
+ * can never fail it (best-effort, see bookingNotificationService).
  */
 export async function submitBookingAction(
   input: unknown
@@ -30,7 +36,12 @@ export async function submitBookingAction(
   return runAction({
     schema: bookAppointmentSchema,
     input,
-    handler: (form) => appointmentService.bookAppointment(form),
+    handler: async (form) => {
+      const locale = await getRequestLocaleSafe();
+      const confirmation = await appointmentService.bookAppointment(form, new Date(), locale);
+      await bookingNotificationService.notifyBookingConfirmed(confirmation);
+      return confirmation;
+    },
   });
 }
 

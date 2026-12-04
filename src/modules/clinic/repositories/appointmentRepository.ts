@@ -26,6 +26,7 @@ export interface CreateAppointmentData {
   clientEmail: string;
   clientPhone: string;
   clientNotes: string | null;
+  clientLocale: string;
 }
 
 // Codes are generated here, next to the unique constraints that police them —
@@ -107,6 +108,7 @@ function toDomain(row: PrismaAppointment): Appointment {
     clientEmail: row.clientEmail,
     clientPhone: row.clientPhone,
     clientNotes: row.clientNotes,
+    clientLocale: row.clientLocale,
     confirmationCode: row.confirmationCode,
     cancellationToken: row.cancellationToken,
     createdAt: row.createdAt,

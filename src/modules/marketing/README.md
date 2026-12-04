@@ -26,8 +26,36 @@ single-file change.
 ## Boundary
 
 This module is a **leaf dependency** — other modules call into it, it calls into
-none of them (CONTRIBUTING.md §15). `modules/academy` uses it for password
-reset email; that direction is one-way and must stay that way.
+none of them (CONTRIBUTING.md §15). `modules/academy` (password reset,
+enrollment confirmation), `modules/clinic` (booking emails) and `modules/crm`
+(contact form) use it; that direction is one-way and must stay that way.
+
+## Emails sent
+
+| Trigger | To | Language | Function |
+|---------|----|----------|----------|
+| Contact form saved | sender | page language (en/fr/fa) | `sendContactAcknowledgement` |
+| Contact form saved | `ADMIN_NOTIFICATION_EMAIL` | English | `sendContactAdminNotice` |
+| Booking confirmed | client | booking language (`Appointment.clientLocale`) | `sendBookingConfirmation` (includes cancel link) |
+| Booking confirmed | therapist (`Practitioner.email`) | English | `sendTherapistBookingAlert` |
+| Booking cancelled (self-serve or admin) | client | booking language | `sendBookingCancellation` |
+| Booking cancelled | therapist | English | `sendTherapistCancellation` |
+| Academy enrollment created | student | page language | `sendEnrollmentConfirmation` (no price shown) |
+| Password reset requested | user | English | `sendPasswordResetEmail` |
+
+Client-facing copy lives in `templates/copy/{en,fr,fa}.ts`, typed by
+`EmailCopy`, so a string cannot be missing in one language. FR and FA are
+machine-assisted and need a native-speaker review.
+
+## Failure policy
+
+Every notification goes through `services/safeDelivery.ts`, which **never
+throws**: it returns `sent`, `skipped_not_configured` (no `RESEND_API_KEY` /
+`EMAIL_FROM`), `skipped_no_recipient` (e.g. `ADMIN_NOTIFICATION_EMAIL` unset) or
+`failed`. Emails are sent only after the user's action has been committed, so
+a missing key or a provider outage never fails a booking, enrollment or form.
+Logs contain only the notification label and outcome — never an address, a
+name, or body text. Password reset keeps its original throwing contract.
 
 ## Contents
 
@@ -35,7 +63,20 @@ reset email; that direction is one-way and must stay that way.
 |------|---------|
 | `types/email.ts` | `EmailContent`, `SendEmailResult`, per-email argument types |
 | `templates/passwordResetEmail.ts` | Renders the password reset email (pure) |
+| `templates/emailLayout.ts` · `templates/emailFormat.ts` | Shared HTML shell (RTL for fa), escaping, locale date/price formatting |
+| `templates/contactEmails.ts` · `bookingEmails.ts` · `enrollmentEmails.ts` | Notification templates (pure) |
+| `templates/copy/*` | Client-facing copy per locale |
+| `server/email/emailConfig.ts` | Reads env; reports whether email can be sent |
+| `services/safeDelivery.ts` | Best-effort delivery wrapper |
 | `server/email/resendClient.ts` | Resend transport — lazy client, `EMAIL_FROM` sender |
-| `services/emailService.ts` | `sendPasswordResetEmail` — what other modules call |
+| `services/emailService.ts` | Every send function other modules call |
 
-Env: `RESEND_API_KEY`, `EMAIL_FROM` (see `.env.example`).
+Env (add to `.env.example`):
+
+```
+RESEND_API_KEY=            # Resend API key; empty = emails are skipped, flows still work
+EMAIL_FROM=                # verified sender, e.g. "ProMassage <no-reply@your-verified-domain>"
+ADMIN_NOTIFICATION_EMAIL=  # clinic inbox for staff notices; empty = admin notices skipped
+```
+
+Links in emails use `NEXT_PUBLIC_SITE_URL` (falls back to the production domain).

@@ -7,6 +7,7 @@ import {
 } from "@/modules/clinic/validators/appointmentSchema";
 import * as appointmentService from "@/modules/clinic/services/appointmentService";
 import type { Appointment } from "@/modules/clinic/types/appointment";
+import * as bookingNotificationService from "@/modules/clinic/services/bookingNotificationService";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { requireRole } from "@/shared/auth/session";
 
@@ -39,7 +40,13 @@ export async function setAppointmentStatusAction(
     schema: setAppointmentStatusSchema,
     input,
     handler: async (data) => {
+      const before = await appointmentService.getAppointment(data.appointmentId);
       const appointment = await appointmentService.setAppointmentStatus(data);
+      // Only a real transition into "cancelled" notifies; re-saving an already
+      // cancelled row (or completing / no-show) sends nothing.
+      if (appointment.status === "cancelled" && before.status !== "cancelled") {
+        await bookingNotificationService.notifyBookingCancelled(appointment);
+      }
       // A cancellation also drops the row out of the reconciliation list.
       revalidatePath("/admin/clinic/appointments");
       revalidatePath("/admin/clinic/payments");

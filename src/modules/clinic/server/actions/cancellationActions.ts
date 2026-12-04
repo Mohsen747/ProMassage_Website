@@ -4,6 +4,7 @@ import { cancelByTokenSchema } from "@/modules/clinic/validators/appointmentSche
 import * as cancellationService from "@/modules/clinic/services/cancellationService";
 import type { CancellationPreview } from "@/modules/clinic/services/cancellationService";
 import type { Appointment } from "@/modules/clinic/types/appointment";
+import * as bookingNotificationService from "@/modules/clinic/services/bookingNotificationService";
 import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 
 // Self-serve cancellation via the emailed link. The 64-hex token is the whole
@@ -37,6 +38,10 @@ export async function cancelBookingAction(input: unknown): Promise<ActionResult<
   return runAction({
     schema: cancelByTokenSchema,
     input,
-    handler: (form) => cancellationService.cancelByToken(form),
+    handler: async (form) => {
+      const appointment = await cancellationService.cancelByToken(form);
+      await bookingNotificationService.notifyBookingCancelled(appointment);
+      return appointment;
+    },
   });
 }

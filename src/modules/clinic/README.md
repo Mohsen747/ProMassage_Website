@@ -32,8 +32,24 @@ page or form component
 
 Built so far: **types + repositories + validators + services + server actions +
 UI** (guest booking flow, confirmation and cancel pages, admin day sheet and
-payments, and therapist / weekly hours / time-off admin). Not built yet:
-translated copy for the booking steps and pages.
+payments, therapist / weekly hours / time-off admin, and booking emails). Not
+built yet: translated copy for the booking steps and pages.
+
+## Booking emails
+
+Sent through the Marketing module after the write commits, best-effort (a mail
+failure never fails a booking or a cancellation) — see
+`services/bookingNotificationService.ts`:
+
+- **Booked** → client confirmation with the self-serve cancel link + therapist alert.
+- **Cancelled** (self-serve link, or an admin moving the row into `cancelled`)
+  → client notice + therapist notice. Completed / no-show send nothing.
+
+Client emails use `Appointment.clientLocale`, the site language at booking time,
+read server-side (`src/i18n/requestLocale.ts`) — never a form field. Added by the
+additive migration `20261204120000_appointment_client_locale` (default `en`).
+Therapist emails are English and include the client's contact details and any
+booking notes.
 
 ## Therapist admin (`/admin/clinic/practitioners`)
 

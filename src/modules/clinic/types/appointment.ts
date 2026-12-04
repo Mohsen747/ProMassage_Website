@@ -31,6 +31,8 @@ export interface Appointment {
   clientEmail: string;
   clientPhone: string;
   clientNotes: string | null;
+  /** Site language at booking time; drives the language of every email. */
+  clientLocale: string;
 
   /** Shown to the client; used for the public confirmation page lookup. */
   confirmationCode: string;

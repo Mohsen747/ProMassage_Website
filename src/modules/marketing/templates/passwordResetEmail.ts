@@ -1,4 +1,5 @@
 import type { EmailContent, PasswordResetEmailArgs } from "@/modules/marketing/types/email";
+import { escapeHtml } from "@/modules/marketing/templates/emailLayout";
 
 // Password reset email template. Pure rendering — no provider, no I/O — so the
 // markup can be asserted in tests without sending anything.
@@ -30,13 +31,4 @@ function passwordResetHtml({ firstName, resetUrl }: PasswordResetTemplateArgs): 
     <p style="margin:0 0 24px;word-break:break-all;font-size:13px;color:#4E6F5C;">${resetUrl}</p>
     <p style="margin:0;line-height:1.6;font-size:13px;color:#57534e;">If you didn't request this, you can safely ignore this email — your password won't change.</p>
   </div>`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
