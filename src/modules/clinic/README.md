@@ -32,8 +32,23 @@ page or form component
 
 Built so far: **types + repositories + validators + services + server actions +
 UI** (guest booking flow, confirmation and cancel pages, admin day sheet and
-payments). Not built yet: booking emails (confirmation, cancel link, therapist
-notice) and translated copy for the booking steps and pages.
+payments, and therapist / weekly hours / time-off admin). Not built yet:
+translated copy for the booking steps and pages.
+
+## Therapist admin (`/admin/clinic/practitioners`)
+
+Admins create therapists (name, notification email, bio, turnover buffer,
+treatments offered, active flag), set their **weekly hours** at Hymus, and add
+**dated overrides** (whole day off, blocked hours, or an extra shift). These are
+the same `Practitioner`, `PractitionerService`, `AvailabilityRule` and
+`AvailabilityException` rows `availabilityService` reads, so a save is live on
+`/book` immediately.
+
+A therapist appears in the public picker only when **active + at least one
+treatment + at least one weekly shift**; the admin list shows which of these is
+missing (`getBookingReadiness`). Saving weekly hours replaces only the
+**open-ended** rules (no effective window); dated rules are left untouched.
+Changing hours or adding time off never moves or cancels existing appointments.
 
 ## Booking policy (constants/index.ts)
 
@@ -88,6 +103,8 @@ twice (fall-back) resolves to the **first** occurrence. Both live in
 | `constants/index.ts` | Booking policy numbers (grid, lead time, cutoff) |
 | `validators/appointmentSchema.ts` | Booking form, confirmation code, cancel token, admin status/range |
 | `validators/availabilitySchema.ts` | Local calendar-date slot queries |
+| `validators/practitionerSchema.ts` | Admin therapist form |
+| `validators/scheduleSchema.ts` | Weekly hours (no same-day overlap) and dated overrides |
 | `validators/bookingPaymentSchema.ts` | Admin "record payment" input |
 | `services/slotMath.ts` | Pure timezone + interval arithmetic (no DB, no clock) |
 | `services/serviceCatalog.ts` | Catalog slug → booking snapshot (name, minutes, cents) |
@@ -95,18 +112,21 @@ twice (fall-back) resolves to the **first** occurrence. Both live in
 | `services/appointmentService.ts` | Booking orchestration + admin status changes |
 | `services/cancellationService.ts` | Self-serve cancel by bearer token (see its header for why it is separate) |
 | `services/bookingPaymentService.ts` | In-person settlement, reconciliation list |
+| `services/practitionerAdminService.ts` | Admin: therapists, weekly hours, time off, booking readiness |
 | `services/clinicDirectoryService.ts` | Read-only picker data: Hymus location, active therapists, offered treatments |
 | `server/actions/bookingActions.ts` | Public, guest-only: submit a booking, look up a confirmation, list slots |
 | `server/actions/cancellationActions.ts` | Public: preview and confirm a self-serve cancel by token |
 | `server/actions/directoryActions.ts` | Public: picker data for the booking sheet |
 | `server/actions/appointmentAdminActions.ts` | Admin: day sheet range, status changes |
+| `server/actions/practitionerAdminActions.ts` | Admin: create/update therapist, weekly hours, time off |
 | `server/actions/bookingPaymentActions.ts` | Admin: record an in-person payment, list payments for reconciliation |
 | `hooks/useBookingFlow.ts` | Client state for the four booking steps |
 | `components/*` | Booking flow, slot picker, guest form, cancel form, location choice, sheet content |
 | `components/admin/*` | Appointment status buttons, record-payment button |
 
 Routes: `/book`, `/book/confirmation/[code]`, `/book/cancel/[token]`,
-`/admin/clinic/appointments`, `/admin/clinic/payments`. Every Book Now button
+`/admin/clinic/appointments`, `/admin/clinic/payments`,
+`/admin/clinic/practitioners` (+ `/new`, `/[id]`). Every Book Now button
 on the site opens the location sheet (`src/components/booking/`), which sends
 Kirkland to JaneApp and shows the in-house flow for Hymus.
 

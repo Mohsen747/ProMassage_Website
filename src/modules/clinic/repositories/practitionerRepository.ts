@@ -82,3 +82,62 @@ export async function findLocationIdsByPractitioner(practitionerId: string): Pro
   const rows = await prisma.practitionerLocation.findMany({ where: { practitionerId } });
   return rows.map((row) => row.locationId);
 }
+
+// --- Admin writes (/admin/clinic/practitioners) ---
+
+/** Fields an admin edits; the slug is fixed at creation by the service. */
+export interface PractitionerWriteData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  bio: string | null;
+  bufferMinutes: number;
+  isActive: boolean;
+}
+
+/** Every therapist, active or not, alphabetical (admin list only). */
+export async function findAllPractitioners(): Promise<Practitioner[]> {
+  const rows = await prisma.practitioner.findMany({
+    orderBy: [{ isActive: "desc" }, { firstName: "asc" }, { lastName: "asc" }],
+  });
+  return rows.map(toDomain);
+}
+
+/**
+ * Create a therapist together with the clinics they work at and the treatments
+ * they offer, in one transaction so a half-created therapist never shows up
+ * in the booking picker.
+ */
+export async function createPractitioner(
+  data: PractitionerWriteData & { slug: string },
+  locationIds: string[],
+  serviceSlugs: ServiceSlug[]
+): Promise<Practitioner> {
+  const row = await prisma.practitioner.create({
+    data: {
+      ...data,
+      locations: { create: locationIds.map((locationId) => ({ locationId })) },
+      services: { create: serviceSlugs.map((serviceSlug) => ({ serviceSlug })) },
+    },
+  });
+  return toDomain(row);
+}
+
+/**
+ * Update a therapist's details and REPLACE their treatment list. Locations are
+ * left alone: the admin screen only manages the Hymus assignment at creation.
+ */
+export async function updatePractitioner(
+  id: string,
+  data: PractitionerWriteData,
+  serviceSlugs: ServiceSlug[]
+): Promise<Practitioner> {
+  const [, , row] = await prisma.$transaction([
+    prisma.practitionerService.deleteMany({ where: { practitionerId: id } }),
+    prisma.practitionerService.createMany({
+      data: serviceSlugs.map((serviceSlug) => ({ practitionerId: id, serviceSlug })),
+    }),
+    prisma.practitioner.update({ where: { id }, data }),
+  ]);
+  return toDomain(row);
+}

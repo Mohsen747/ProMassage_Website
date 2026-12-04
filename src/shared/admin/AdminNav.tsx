@@ -40,6 +40,7 @@ const NAV_GROUPS: readonly AdminNavGroup[] = [
     links: [
       { href: "/admin/clinic/appointments", label: "Day sheet" },
       { href: "/admin/clinic/payments", label: "Clinic payments" },
+      { href: "/admin/clinic/practitioners", label: "Therapists" },
     ],
   },
 ];
