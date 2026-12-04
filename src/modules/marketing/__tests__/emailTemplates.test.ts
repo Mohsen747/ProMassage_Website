@@ -91,7 +91,6 @@ describe("escaping", () => {
       name: hostile,
       email: "a@example.test",
       phone: "514-555-0100",
-      message: hostile,
       adminUrl: "https://site.test/admin/messages",
     });
     expect(notice.html).not.toContain("<script>");
@@ -100,21 +99,13 @@ describe("escaping", () => {
 });
 
 describe("therapist emails", () => {
-  it("include client contact and notes only when present", () => {
-    const withNotes = renderTherapistBookingAlert({
-      details: DETAILS,
-      clientEmail: "ada@example.test",
-      clientPhone: "514-555-0100",
-      clientNotes: "Lower back",
-    });
-    expect(withNotes.html).toContain("Lower back");
-    const withoutNotes = renderTherapistBookingAlert({
-      details: DETAILS,
-      clientEmail: "ada@example.test",
-      clientPhone: "514-555-0100",
-      clientNotes: null,
-    });
-    expect(withoutNotes.html).not.toContain("Client notes");
+  it("show who, what and when, and link to the admin booking sheet", () => {
+    const adminUrl = "https://site.test/admin/clinic/appointments?date=2026-12-07&practitionerId=p1";
+    const alert = renderTherapistBookingAlert({ details: DETAILS, adminUrl });
+    expect(alert.html).toContain("Ada Lovelace");
+    expect(alert.html).toContain("Swedish Relaxation");
+    expect(alert.html).toContain(adminUrl.replace(/&/g, "&amp;"));
+    expect(alert.html).not.toContain("Client notes");
     expect(renderTherapistCancellation({ details: DETAILS }).subject).toMatch(/^Cancelled/);
   });
 });

@@ -32,7 +32,6 @@ export async function submitContactMessage(
       name: message.name,
       email: message.email,
       phone: message.phone,
-      message: message.message,
       adminUrl: getLocalizedSiteUrl("/admin/messages", "en"),
     }),
   ]);

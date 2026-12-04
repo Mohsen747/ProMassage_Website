@@ -43,11 +43,15 @@ export interface ContactAcknowledgementArgs {
   locale: EmailLocale;
 }
 
+/**
+ * Staff notice for a contact message. Deliberately has no `message` field: the
+ * free text can hold anything (including health details), and email is not a
+ * safe place for it. Staff read it in the admin panel after signing in.
+ */
 export interface ContactAdminNoticeArgs {
   name: string;
   email: string;
   phone: string;
-  message: string;
   adminUrl: string;
 }
 
@@ -75,12 +79,16 @@ export interface BookingConfirmationArgs {
   cancelCutoffHours: number;
 }
 
+/**
+ * Therapist alert for a new booking. Deliberately carries no client notes and
+ * no client contact details: notes are free text a client may fill with health
+ * information. `adminUrl` opens that day's booking sheet, where notes are shown
+ * after sign-in.
+ */
 export interface TherapistBookingAlertArgs {
   to: string;
   details: BookingEmailDetails;
-  clientEmail: string;
-  clientPhone: string;
-  clientNotes: string | null;
+  adminUrl: string;
 }
 
 export interface BookingCancellationArgs {

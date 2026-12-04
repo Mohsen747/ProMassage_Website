@@ -4,15 +4,11 @@ import type {
   EmailContent,
 } from "@/modules/marketing/types/email";
 import { getEmailCopy } from "@/modules/marketing/templates/copy";
-import {
-  detailsTable,
-  escapeHtml,
-  paragraph,
-  renderEmailLayout,
-} from "@/modules/marketing/templates/emailLayout";
+import { detailsTable, paragraph, renderEmailLayout } from "@/modules/marketing/templates/emailLayout";
 
 // Contact form emails: an acknowledgement to the sender (in the page language)
 // and a notice to the clinic inbox (English, staff-facing). Pure rendering.
+// The staff notice never includes the message text — see ContactAdminNoticeArgs.
 
 export function renderContactAcknowledgement({
   name,
@@ -38,10 +34,8 @@ export function renderContactAdminNotice({
   name,
   email,
   phone,
-  message,
   adminUrl,
 }: ContactAdminNoticeArgs): EmailContent {
-  const messageHtml = `<p style="margin:0 0 20px;padding:12px 16px;background:#fafaf9;border-left:3px solid #4E6F5C;white-space:pre-wrap;line-height:1.6;">${escapeHtml(message)}</p>`;
   return {
     subject: `New contact message from ${name}`,
     html: renderEmailLayout({
@@ -54,10 +48,10 @@ export function renderContactAdminNotice({
           ["Email", email],
           ["Phone", phone],
         ]),
-        messageHtml,
+        paragraph("The message itself is not included in this email. Sign in to the admin panel to read it."),
       ],
-      button: { label: "Open messages in admin", url: adminUrl },
-      footer: "Reply to the sender directly from your own email.",
+      button: { label: "Read the message in admin", url: adminUrl },
+      footer: "Sent automatically when someone uses the contact form.",
     }),
   };
 }

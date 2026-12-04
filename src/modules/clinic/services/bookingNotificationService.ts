@@ -9,6 +9,7 @@ import {
   type EmailDeliveryOutcome,
 } from "@/modules/marketing/types/email";
 import { getLocalizedSiteUrl } from "@/lib/siteUrl";
+import { calendarDateOf } from "@/modules/clinic/services/slotMath";
 
 // Booking emails, sent AFTER the booking or cancellation has been committed.
 // Best-effort by contract: `emailService` never throws, and anything thrown
@@ -40,6 +41,21 @@ export function toBookingEmailDetails(confirmation: BookingConfirmation): Bookin
   };
 }
 
+/**
+ * Admin booking sheet for the appointment's day and therapist, where notes and
+ * contact details are shown after sign-in. Staff-facing, so always English.
+ */
+export function adminBookingSheetUrl(confirmation: BookingConfirmation): string {
+  const { appointment } = confirmation;
+  const { year, month, day } = calendarDateOf(appointment.startsAt, confirmation.timezone);
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  const params = new URLSearchParams({
+    date: `${year}-${pad(month)}-${pad(day)}`,
+    practitionerId: appointment.practitionerId,
+  });
+  return getLocalizedSiteUrl(`/admin/clinic/appointments?${params.toString()}`, "en");
+}
+
 /** Client confirmation (with cancel link) + therapist alert. */
 export async function notifyBookingConfirmed(
   confirmation: BookingConfirmation
@@ -61,9 +77,7 @@ export async function notifyBookingConfirmed(
       emailService.sendTherapistBookingAlert({
         to: confirmation.practitionerEmail,
         details,
-        clientEmail: appointment.clientEmail,
-        clientPhone: appointment.clientPhone,
-        clientNotes: appointment.clientNotes,
+        adminUrl: adminBookingSheetUrl(confirmation),
       }),
     ]);
     return { client, therapist };

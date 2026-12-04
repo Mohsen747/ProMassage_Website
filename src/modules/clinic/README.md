@@ -48,8 +48,12 @@ failure never fails a booking or a cancellation) — see
 Client emails use `Appointment.clientLocale`, the site language at booking time,
 read server-side (`src/i18n/requestLocale.ts`) — never a form field. Added by the
 additive migration `20261204120000_appointment_client_locale` (default `en`).
-Therapist emails are English and include the client's contact details and any
-booking notes.
+Therapist emails are English and carry only the client's name, the treatment,
+the time, the location and the confirmation code. They **never** include the
+client's notes, phone or email: notes are free text that can hold health
+details. The alert links to the admin booking sheet for that day and therapist
+(`/admin/clinic/appointments?date=…&practitionerId=…`), which shows notes and
+contact details after sign-in.
 
 ## Therapist admin (`/admin/clinic/practitioners`)
 

@@ -59,6 +59,16 @@ a missing key or a provider outage never fails a booking, enrollment or form.
 Logs contain only the notification label and outcome — never an address, a
 name, or body text. Password reset keeps its original throwing contract.
 
+## Privacy rule: no free text or health data in email
+
+Email is not a safe place for anything a person typed freely or for health
+information. So no template renders booking notes, the contact-form message or
+any health-form answer; the argument types do not even have those fields.
+Staff emails say who and what, then link to the admin panel, where the details
+are shown after sign-in. `__tests__/emailPrivacy.test.ts` renders every
+`render*` export with sentinel values under those field names and fails if one
+appears, or if a new template has no fixture there.
+
 ## Contents
 
 | Path | Purpose |

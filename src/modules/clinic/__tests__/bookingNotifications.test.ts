@@ -45,6 +45,7 @@ const HUMAN = { hp_website: "", formElapsedMs: 8000 };
 
 const APPOINTMENT = {
   id: "appt_1",
+  practitionerId: "prac_1",
   status: "confirmed",
   serviceNameEn: "Swedish Relaxation",
   startsAt: new Date("2026-12-07T15:00:00Z"),
@@ -106,8 +107,21 @@ describe("notifyBookingConfirmed", () => {
       })
     );
     expect(emailService.sendTherapistBookingAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "therapist@example.test" })
+      expect.objectContaining({
+        to: "therapist@example.test",
+        adminUrl: "https://site.test/admin/clinic/appointments?date=2026-12-07&practitionerId=prac_1",
+      })
     );
+  });
+
+  it("never passes the client's notes or contact details to the therapist alert", async () => {
+    const notes = "NOTES-SENTINEL: recent surgery on left knee";
+    await notifyBookingConfirmed({ ...CONFIRMATION, appointment: { ...APPOINTMENT, clientNotes: notes } });
+    const args = vi.mocked(emailService.sendTherapistBookingAlert).mock.calls[0][0];
+    const serialized = JSON.stringify(args);
+    expect(serialized).not.toContain("NOTES-SENTINEL");
+    expect(serialized).not.toContain(APPOINTMENT.clientPhone);
+    expect(serialized).not.toContain(APPOINTMENT.clientEmail);
   });
 
   it("never throws, even if the email layer does", async () => {

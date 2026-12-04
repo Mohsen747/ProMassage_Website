@@ -18,6 +18,8 @@ import {
 
 // Clinic booking emails. Client-facing ones use the language the booking was
 // made in; therapist-facing ones are English. Pure rendering — no I/O.
+// Therapist emails never include client notes or contact details (see
+// TherapistBookingAlertArgs); they link to the admin booking sheet instead.
 
 function clientDetailsRows(details: BookingEmailDetails, locale: EmailLocale): Array<[string, string]> {
   const labels = getEmailCopy(locale).booking.labels;
@@ -95,20 +97,19 @@ function therapistRows(details: BookingEmailDetails): Array<[string, string]> {
 
 export function renderTherapistBookingAlert({
   details,
-  clientEmail,
-  clientPhone,
-  clientNotes,
+  adminUrl,
 }: Omit<TherapistBookingAlertArgs, "to">): EmailContent {
-  const rows = therapistRows(details);
-  rows.push(["Client phone", clientPhone], ["Client email", clientEmail]);
-  if (clientNotes) rows.push(["Client notes", clientNotes]);
   return {
     subject: `New booking: ${details.serviceName}, ${formatEmailDateTime(details.startsAt, details.timezone, "en")}`,
     html: renderEmailLayout({
       locale: "en",
       eyebrow: "ProMassage · Therapist notice",
       heading: "You have a new booking",
-      blocks: [detailsTable(rows)],
+      blocks: [
+        detailsTable(therapistRows(details)),
+        paragraph("Any notes from the client are in the booking sheet. Sign in to the admin panel to read them."),
+      ],
+      button: { label: "Open the booking sheet", url: adminUrl },
       footer: "Sent automatically when a client books online at Hymus.",
     }),
   };

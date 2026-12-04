@@ -53,8 +53,15 @@ describe("submitContactMessageAction", () => {
       name: "Ada Lovelace",
       locale: "fr",
     });
-    expect(emailService.sendContactAdminNotice).toHaveBeenCalledWith(
-      expect.objectContaining({ message: FORM.message, email: FORM.email })
+    // The staff notice links to the admin panel; the message text never goes in an email.
+    expect(emailService.sendContactAdminNotice).toHaveBeenCalledWith({
+      name: FORM.name,
+      email: FORM.email,
+      phone: FORM.phone,
+      adminUrl: expect.stringMatching(/\/admin\/messages$/),
+    });
+    expect(JSON.stringify(vi.mocked(emailService.sendContactAdminNotice).mock.calls[0][0])).not.toContain(
+      FORM.message
     );
   });
 
