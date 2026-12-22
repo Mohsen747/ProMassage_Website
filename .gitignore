@@ -39,3 +39,6 @@ next-env.d.ts
 # scripts
 /scripts
 .gstack/
+
+# Claude Code <-> Codex loop artifacts
+.ai-loop/

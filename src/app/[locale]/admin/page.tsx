@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as adminStatsService from "@/modules/education/services/adminStatsService";
-import { formatMoney } from "@/modules/education/components/account/statusMeta";
+import * as adminStatsService from "@/modules/academy/services/adminStatsService";
+import { formatMoney } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin dashboard" };
@@ -33,7 +33,7 @@ export default async function AdminDashboardPage() {
         <h1 className="font-serif text-3xl text-stone-900 sm:text-4xl">
           Welcome, {admin.firstName}
         </h1>
-        <p className="mt-2 text-stone-600">Academy overview at a glance.</p>
+        <p className="mt-2 text-stone-600">Overview at a glance.</p>
       </header>
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-4 lg:grid-cols-3">

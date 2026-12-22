@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Button from "@/components/ui/Button";
-import { siteConfig } from "@/config/site";
+import BookNowButton from "@/components/booking/BookNowButton";
 
 export default async function ProblemSolution() {
   const t = await getTranslations("home");
@@ -17,9 +16,7 @@ export default async function ProblemSolution() {
             </h2>
             <p className="text-stone-600 leading-relaxed mb-5">{t("problemSolution.text1")}</p>
             <p className="text-stone-600 leading-relaxed mb-8">{t("problemSolution.text2")}</p>
-            <Button href={siteConfig.ctas.bookingUrl} variant="primary">
-              {t("problemSolution.cta")}
-            </Button>
+            <BookNowButton variant="primary">{t("problemSolution.cta")}</BookNowButton>
           </div>
 
           <div className="bg-brand-50 border border-brand-200 rounded-sm p-8">

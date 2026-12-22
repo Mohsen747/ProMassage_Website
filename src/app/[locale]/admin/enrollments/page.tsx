@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as enrollmentService from "@/modules/education/services/enrollmentService";
-import * as studentService from "@/modules/education/services/studentService";
-import * as certificateService from "@/modules/education/services/certificateService";
-import { listAllCourses } from "@/modules/education/services/courseService";
-import type { EnrollmentStatus } from "@/modules/education/types/enrollment";
-import type { EnrollmentFilter } from "@/modules/education/validators/enrollmentSchema";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import CertificateCell from "@/modules/education/components/admin/CertificateCell";
+import * as enrollmentService from "@/modules/academy/services/enrollmentService";
+import * as studentService from "@/modules/academy/services/studentService";
+import * as certificateService from "@/modules/academy/services/certificateService";
+import { listAllCourses } from "@/modules/academy/services/courseService";
+import type { EnrollmentStatus } from "@/modules/academy/types/enrollment";
+import type { EnrollmentFilter } from "@/modules/academy/validators/enrollmentSchema";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import CertificateCell from "@/modules/academy/components/admin/CertificateCell";
 import {
   ENROLLMENT_STATUS_META,
   formatDate,
   formatMoney,
-} from "@/modules/education/components/account/statusMeta";
+} from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Enrollments · Admin" };

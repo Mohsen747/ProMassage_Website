@@ -307,6 +307,7 @@ const contactForm = {
   phonePlaceholder: "(514) 000-0000",
   messagePlaceholder: "How can we help you?",
   submit: "Send Message",
+  submitting: "Sending…",
 } as const;
 
 const pagesMessages = { enroll, programs, programDetail, services, about, contact, faqMeta, contactForm };

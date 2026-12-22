@@ -194,9 +194,11 @@ const core = {
       heading: "Soyez notifié à l'ouverture des inscriptions",
       name: "Nom",
       email: "Courriel",
+      phone: "Téléphone",
       course: "Cours souhaité",
       coursePlaceholder: "Choisissez un cours",
       submit: "Rejoindre la liste",
+      submitting: "Envoi…",
       success: "Merci ! Nous vous contacterons bientôt.",
     },
     cta: {
@@ -245,6 +247,27 @@ const core = {
       enrollButton: "S'inscrire maintenant",
       contactButton: "Poser une question",
     },
+  },
+  bookingSheet: {
+    title: "Où souhaitez-vous prendre rendez-vous ?",
+    subtitle: "Choisissez la clinique que vous souhaitez visiter.",
+    close: "Fermer",
+    changeLocation: "Changer de clinique",
+    kirklandName: "Kirkland",
+    kirklandAddress: "30, rue Canvin, Kirkland (QC) H9H 4S4",
+    kirklandNote: "Ouvre notre page de réservation en ligne dans un nouvel onglet",
+    hymusName: "Pointe-Claire",
+    hymusAddress: "225, boul. Hymus #101, Pointe-Claire",
+    hymusNote: "Réservez directement ici, en quelques étapes",
+    loading: "Chargement des rendez-vous disponibles…",
+    unavailable:
+      "La réservation en ligne n'est pas disponible pour le moment. Appelez la clinique et nous vous trouverons une plage horaire.",
+  },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "Nous n'avons pas pu envoyer ce formulaire pour le moment. Veuillez patienter quelques minutes et réessayer, ou appeler la clinique.",
   },
 } as const;
 

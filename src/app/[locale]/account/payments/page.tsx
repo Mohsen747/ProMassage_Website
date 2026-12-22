@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/shared/auth/session";
-import * as paymentService from "@/modules/education/services/paymentService";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import { PAYMENT_STATUS_META, formatDate, formatMoney } from "@/modules/education/components/account/statusMeta";
+import * as paymentService from "@/modules/academy/services/paymentService";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import { PAYMENT_STATUS_META, formatDate, formatMoney } from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payments" };

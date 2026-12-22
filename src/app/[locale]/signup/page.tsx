@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import AuthCard from "@/shared/auth/AuthCard";
-import SignupForm from "@/modules/education/components/SignupForm";
+import SignupForm from "@/modules/academy/components/SignupForm";
 
 export const metadata: Metadata = { title: "Sign up" };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/shared/auth/session";
-import * as studentService from "@/modules/education/services/studentService";
-import ProfileForm from "@/modules/education/components/account/ProfileForm";
+import * as studentService from "@/modules/academy/services/studentService";
+import ProfileForm from "@/modules/academy/components/account/ProfileForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Profile" };

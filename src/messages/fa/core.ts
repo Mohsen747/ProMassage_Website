@@ -194,9 +194,11 @@ const core = {
       heading: "هنگام باز شدن ثبت‌نام اطلاع دریافت کنید",
       name: "نام",
       email: "ایمیل",
+      phone: "تلفن",
       course: "دوره مورد علاقه",
       coursePlaceholder: "یک دوره انتخاب کنید",
       submit: "پیوستن به لیست",
+      submitting: "در حال ارسال…",
       success: "ممنون! به زودی با شما در تماس خواهیم بود.",
     },
     cta: {
@@ -245,6 +247,29 @@ const core = {
       enrollButton: "ثبت‌نام کنید",
       contactButton: "پرسش بپرسید",
     },
+  },
+  bookingSheet: {
+    title: "در کدام کلینیک وقت می‌خواهید؟",
+    subtitle: "کلینیک مورد نظر خود را انتخاب کنید.",
+    close: "بستن",
+    changeLocation: "تغییر کلینیک",
+    kirklandName: "کیرکلند",
+    kirklandAddress: "30 Canvin St, Kirkland, QC H9H 4S4",
+    kirklandNote:
+      "صفحهٔ رزرو آنلاین در زبانهٔ جدید باز می‌شود",
+    hymusName: "پوانت‌کلر",
+    hymusAddress: "225 Boul Hymus #101, Pointe-Claire",
+    hymusNote:
+      "همین‌جا در چند مرحله رزرو کنید",
+    loading: "در حال بارگذاری وقت‌های آزاد…",
+    unavailable:
+      "رزرو آنلاین در حال حاضر ممکن نیست. لطفاً با کلینیک تماس بگیرید تا وقت مناسبی برای شما پیدا کنیم.",
+  },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "در حال حاضر ارسال این فرم ممکن نشد. لطفاً چند دقیقه صبر کنید و دوباره تلاش کنید، یا با کلینیک تماس بگیرید.",
   },
 } as const;
 

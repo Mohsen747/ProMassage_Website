@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Button from "@/components/ui/Button";
+import BookNowButton from "@/components/booking/BookNowButton";
 import ClinicPageHeader from "@/components/layout/ClinicPageHeader";
-import { siteConfig } from "@/config/site";
 import ContactForm from "@/components/sections/ContactForm";
 import LtrText from "@/components/ui/LtrText";
 
@@ -62,9 +62,9 @@ export default async function ContactPage() {
                 </div>
               </address>
 
-              <Button href={siteConfig.ctas.bookingUrl} variant="primary" className="mb-10">
+              <BookNowButton variant="primary" className="mb-10">
                 {tCta("primary")}
-              </Button>
+              </BookNowButton>
 
               <div className="border-t border-stone-100 pt-10">
                 <p className="text-stone-500 text-sm leading-relaxed mb-6">{t("formIntro")}</p>

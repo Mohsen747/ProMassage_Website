@@ -193,9 +193,11 @@ const core = {
       heading: "Get notified when enrollment opens",
       name: "Name",
       email: "Email",
+      phone: "Phone",
       course: "Course of interest",
       coursePlaceholder: "Select a course",
       submit: "Join Waitlist",
+      submitting: "Submitting…",
       success: "Thank you! We will be in touch soon.",
     },
     cta: {
@@ -244,6 +246,27 @@ const core = {
       enrollButton: "Enroll Now",
       contactButton: "Ask a Question",
     },
+  },
+  bookingSheet: {
+    title: "Where would you like to book?",
+    subtitle: "Choose the clinic you'd like to visit.",
+    close: "Close",
+    changeLocation: "Change location",
+    kirklandName: "Kirkland",
+    kirklandAddress: "30 Canvin St, Kirkland, QC H9H 4S4",
+    kirklandNote: "Opens our online booking page in a new tab",
+    hymusName: "Pointe-Claire",
+    hymusAddress: "225 Boul Hymus #101, Pointe-Claire",
+    hymusNote: "Book directly here, in a few steps",
+    loading: "Loading available appointments…",
+    unavailable:
+      "Online booking is not available right now. Please call the clinic and we'll find you a time.",
+  },
+  // Shown when a public form submission is refused by the spam/abuse guard.
+  // Deliberately says nothing about which rule refused it.
+  formGuard: {
+    rejected:
+      "We couldn't send this right now. Please wait a few minutes and try again, or call the clinic.",
   },
 } as const;
 

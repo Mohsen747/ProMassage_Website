@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import HeroBackgroundVideo from "@/components/sections/HeroBackgroundVideo";
+import BookNowButton from "@/components/booking/BookNowButton";
 
 const HERO_BOTTOM_FEATHER =
   "linear-gradient(to bottom,\
@@ -53,9 +54,7 @@ export default async function Hero() {
           </h1>
 
           <div className="mb-8 flex w-full max-w-lg flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-            <Button href={siteConfig.ctas.bookingUrl} variant="spaHero">
-              {t("hero.primaryCta")}
-            </Button>
+            <BookNowButton variant="spaHero">{t("hero.primaryCta")}</BookNowButton>
             <Button href="/services" variant="spaOutlineHero">
               {t("hero.secondaryCta")}
             </Button>

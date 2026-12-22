@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { getServerSession } from "@/shared/auth/session";
 import { authRoutes } from "@/shared/auth/routes";
-import * as certificateService from "@/modules/education/services/certificateService";
-import * as studentService from "@/modules/education/services/studentService";
-import { getCourse } from "@/modules/education/services/courseService";
-import { NotFoundError } from "@/modules/education/constants/errors";
-import CertificateFrame from "@/modules/education/components/certificate/CertificateFrame";
-import { buildCertificateHtml } from "@/modules/education/components/certificate/certificateMarkup";
+import * as certificateService from "@/modules/academy/services/certificateService";
+import * as studentService from "@/modules/academy/services/studentService";
+import { getCourse } from "@/modules/academy/services/courseService";
+import { NotFoundError } from "@/modules/academy/constants/errors";
+import CertificateFrame from "@/modules/academy/components/certificate/CertificateFrame";
+import { buildCertificateHtml } from "@/modules/academy/components/certificate/certificateMarkup";
 
 // A certificate is a permanent record: viewable/printable any time by the
 // student who owns it OR an admin. This route lives OUTSIDE /account and /admin

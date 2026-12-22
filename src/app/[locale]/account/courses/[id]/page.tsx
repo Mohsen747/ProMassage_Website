@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { requireUser } from "@/shared/auth/session";
-import * as enrollmentService from "@/modules/education/services/enrollmentService";
-import * as paymentService from "@/modules/education/services/paymentService";
-import { listPublicCourses } from "@/modules/education/services/courseService";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
-import ResumeCheckoutButton from "@/modules/education/components/account/ResumeCheckoutButton";
+import * as enrollmentService from "@/modules/academy/services/enrollmentService";
+import * as paymentService from "@/modules/academy/services/paymentService";
+import { listPublicCourses } from "@/modules/academy/services/courseService";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
+import ResumeCheckoutButton from "@/modules/academy/components/account/ResumeCheckoutButton";
 import {
   ENROLLMENT_STATUS_META,
   PAYMENT_STATUS_META,
   formatDate,
   formatMoney,
-} from "@/modules/education/components/account/statusMeta";
+} from "@/modules/academy/components/account/statusMeta";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Enrollment details" };

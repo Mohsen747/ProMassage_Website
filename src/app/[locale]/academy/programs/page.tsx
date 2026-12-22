@@ -9,7 +9,7 @@ import {
   listPublicCourses,
   getPublicCourseStats,
   partitionByCategory,
-} from "@/modules/education/services/courseService";
+} from "@/modules/academy/services/courseService";
 
 export async function generateMetadata({
   params: { locale },

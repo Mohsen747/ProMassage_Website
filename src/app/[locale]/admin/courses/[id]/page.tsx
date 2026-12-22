@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/shared/auth/session";
-import * as courseService from "@/modules/education/services/courseService";
-import { NotFoundError } from "@/modules/education/constants/errors";
-import CourseForm, { type CourseFormValues } from "@/modules/education/components/admin/CourseForm";
-import CoursePublishToggle from "@/modules/education/components/admin/CoursePublishToggle";
-import StatusBadge from "@/modules/education/components/account/StatusBadge";
+import * as courseService from "@/modules/academy/services/courseService";
+import { NotFoundError } from "@/modules/academy/constants/errors";
+import CourseForm, { type CourseFormValues } from "@/modules/academy/components/admin/CourseForm";
+import CoursePublishToggle from "@/modules/academy/components/admin/CoursePublishToggle";
+import StatusBadge from "@/modules/academy/components/account/StatusBadge";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Edit course · Admin" };
@@ -38,6 +38,7 @@ export default async function EditCoursePage({ params: { id } }: PageProps) {
     highlights: course.highlights,
     tag: course.tag,
     instructor: course.instructor,
+    format: course.format,
     published: course.published,
   };
 
@@ -59,7 +60,15 @@ export default async function EditCoursePage({ params: { id } }: PageProps) {
               <StatusBadge label="Unpublished" className="bg-stone-200 text-stone-600" />
             )}
           </div>
-          <CoursePublishToggle courseId={course.id} published={course.published} />
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/admin/courses/${course.id}/intakes`}
+              className="text-sm font-medium text-brand-forest hover:text-brand-700"
+            >
+              Manage intakes →
+            </Link>
+            <CoursePublishToggle courseId={course.id} published={course.published} />
+          </div>
         </div>
       </div>
 

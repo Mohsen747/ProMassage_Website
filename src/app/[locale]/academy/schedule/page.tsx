@@ -33,7 +33,10 @@ export default async function SchedulePage() {
     description: string;
   }>;
 
-  const courseOptions = programs.map((program) => program.name);
+  const programOptions = programs.map((program) => ({
+    slug: program.slug,
+    name: program.name,
+  }));
 
   return (
     <>
@@ -113,7 +116,7 @@ export default async function SchedulePage() {
               >
                 {t("waitlist.heading")}
               </h2>
-              <WaitlistForm courseOptions={courseOptions} />
+              <WaitlistForm programs={programOptions} />
             </div>
           </section>
         </div>
