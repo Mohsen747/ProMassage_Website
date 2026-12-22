@@ -1,10 +1,14 @@
 import { sendEmail } from "@/modules/marketing/server/email/resendClient";
-import { getEmailConfigStatus } from "@/modules/marketing/server/email/emailConfig";
+import {
+  CONTACT_REPLY_TO_EMAIL,
+  getEmailConfigStatus,
+} from "@/modules/marketing/server/email/emailConfig";
 import { deliverSafely } from "@/modules/marketing/services/safeDelivery";
 import { renderPasswordResetEmail } from "@/modules/marketing/templates/passwordResetEmail";
 import {
   renderContactAcknowledgement,
   renderContactAdminNotice,
+  renderContactReply,
 } from "@/modules/marketing/templates/contactEmails";
 import {
   renderBookingCancellation,
@@ -18,6 +22,7 @@ import type {
   BookingConfirmationArgs,
   ContactAcknowledgementArgs,
   ContactAdminNoticeArgs,
+  ContactReplyArgs,
   EmailDeliveryOutcome,
   EnrollmentConfirmationArgs,
   PasswordResetEmailArgs,
@@ -40,6 +45,23 @@ export async function sendPasswordResetEmail({
   resetUrl,
 }: PasswordResetEmailArgs): Promise<SendEmailResult> {
   return sendEmail(to, renderPasswordResetEmail({ firstName, resetUrl }));
+}
+
+/** True when Resend is configured; admin replies refuse to start otherwise. */
+export function canSendEmail(): boolean {
+  return getEmailConfigStatus().canSend;
+}
+
+/**
+ * Admin reply to a contact message. Unlike the notifications below this one
+ * THROWS on failure: the admin is waiting for the result and must know whether
+ * the email actually went out. Replies land in the clinic inbox (Reply-To).
+ */
+export async function sendContactReply({
+  to,
+  ...args
+}: ContactReplyArgs): Promise<SendEmailResult> {
+  return sendEmail(to, renderContactReply(args), { replyTo: CONTACT_REPLY_TO_EMAIL });
 }
 
 function adminInbox(): string | null {

@@ -6,6 +6,9 @@
 //   EMAIL_FROM                verified sender, e.g. "ProMassage <no-reply@…>"
 //   ADMIN_NOTIFICATION_EMAIL  inbox that receives staff notifications
 
+/** Reply-To on admin replies to contact messages: the clinic's own inbox. */
+export const CONTACT_REPLY_TO_EMAIL = "promassageac@gmail.com";
+
 export interface EmailConfigStatus {
   /** True when both the API key and the sender are set. */
   canSend: boolean;

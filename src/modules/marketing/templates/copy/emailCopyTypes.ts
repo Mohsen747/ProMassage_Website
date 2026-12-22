@@ -15,6 +15,9 @@ export interface EmailCopy {
     subject: string;
     heading: string;
     body: string;
+    replySubject: string;
+    replyHeading: string;
+    replyFooter: string;
   };
   booking: {
     confirmationSubject: (code: string) => string;

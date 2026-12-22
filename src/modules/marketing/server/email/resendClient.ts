@@ -27,16 +27,23 @@ function getFrom(): string {
   return from;
 }
 
+export interface SendEmailOptions {
+  /** Where the recipient's "Reply" goes, when it should not be EMAIL_FROM. */
+  replyTo?: string;
+}
+
 /** Deliver an already-rendered email to one recipient. */
 export async function sendEmail(
   to: string,
-  content: EmailContent
+  content: EmailContent,
+  options: SendEmailOptions = {}
 ): Promise<SendEmailResult> {
   const { data, error } = await getClient().emails.send({
     from: getFrom(),
     to,
     subject: content.subject,
     html: content.html,
+    ...(options.replyTo ? { replyTo: options.replyTo } : {}),
   });
 
   if (error) {

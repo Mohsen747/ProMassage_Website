@@ -32,7 +32,13 @@ const FORM = {
   message: "Do you offer gift cards?",
 };
 
-const SAVED = { id: "msg_1", ...FORM, status: "new", createdAt: new Date(0) } as ContactMessage;
+const SAVED = {
+  id: "msg_1",
+  ...FORM,
+  status: "new",
+  createdAt: new Date(0),
+  replies: [],
+} as ContactMessage;
 
 beforeEach(() => {
   publicFormLimiter.reset();

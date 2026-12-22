@@ -16,8 +16,9 @@ const OPTIONS: Array<{ value: ContactMessageStatus; label: string }> = [
   { value: "responded", label: "Responded" },
 ];
 
-// Inline status change for a contact message — no email is sent; this only marks
-// where the admin is in their manual follow-up.
+// Inline status change for a contact message. No email is sent; sending a reply
+// from the panel sets "Responded" automatically, and this still allows manual
+// changes (e.g. after a phone call).
 export default function ContactMessageStatusSelect({
   id,
   status,

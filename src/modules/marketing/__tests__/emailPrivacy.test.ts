@@ -53,6 +53,9 @@ const URL = "https://site.test/x";
 const FIXTURES: Record<string, Record<string, unknown>> = {
   renderContactAcknowledgement: { locale: "en", name: "Ada" },
   renderContactAdminNotice: { name: "Ada", email: "ada@example.test", phone: "514-555-0100", adminUrl: URL },
+  // The admin's own reply text (`replyText`) is the point of this email; the
+  // poisoned fields check that the sender's message is never quoted back.
+  renderContactReply: { locale: "en", name: "Ada", replyText: "Thanks for writing." },
   renderBookingConfirmation: {
     locale: "en",
     details: DETAILS,

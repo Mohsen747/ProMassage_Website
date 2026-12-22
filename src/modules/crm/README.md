@@ -4,7 +4,10 @@ Owns **lead capture and manual follow-up** — the two places a stranger's conta
 details enter the system:
 
 - **`Waitlist`** — program interest submitted from `/academy/schedule`, worked in `/admin/waitlist`
-- **`ContactMessage`** — the public `/contact` form, worked in `/admin/messages`
+- **`ContactMessage`** — the public `/contact` form, worked in `/admin/messages`.
+  Admins reply by email from each message (`replyToContactMessage`): the email
+  is sent first (Reply-To `promassageac@gmail.com`), and only once Resend accepts
+  it is a `ContactMessageReply` row stored and the message set to `responded`.
 
 Assembled from two previously split locations: `Waitlist` logic lived inside
 `modules/academy/`, `ContactMessage` logic lived in `shared/contact/`. Both are
