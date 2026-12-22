@@ -15,6 +15,9 @@ export const EMAIL_COPY_FR: EmailCopy = {
     subject: "Nous avons bien reçu votre message",
     heading: "Merci de nous avoir écrit",
     body: "Nous avons bien reçu votre message et vous répondrons dans les meilleurs délais.",
+    replySubject: "Réponse à votre message à ProMassage",
+    replyHeading: "Une réponse à votre message",
+    replyFooter: "Vous pouvez répondre à ce courriel pour poursuivre la conversation.",
   },
   booking: {
     confirmationSubject: (code) => `Votre rendez-vous de massage est confirmé (${code})`,

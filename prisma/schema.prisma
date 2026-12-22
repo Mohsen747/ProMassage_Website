@@ -50,11 +50,12 @@ model User {
   attendance   Attendance[]
 
   // Relations (admin-facing audit trails)
-  recordedAttendance   Attendance[]     @relation("AttendanceRecordedBy")
-  issuedCertificates   Certificate[]    @relation("CertificateIssuedBy")
-  authoredCourses      Course[]         @relation("CourseCreatedBy")
-  collectedPayments    BookingPayment[] @relation("BookingPaymentCollectedBy")
-  reviewedHealthForms  HealthFormSubmission[] @relation("HealthFormReviewedBy")
+  recordedAttendance  Attendance[]           @relation("AttendanceRecordedBy")
+  issuedCertificates  Certificate[]          @relation("CertificateIssuedBy")
+  authoredCourses     Course[]               @relation("CourseCreatedBy")
+  collectedPayments   BookingPayment[]       @relation("BookingPaymentCollectedBy")
+  reviewedHealthForms HealthFormSubmission[] @relation("HealthFormReviewedBy")
+  contactReplies      ContactMessageReply[]  @relation("ContactMessageReplySentBy")
 
   // Relations (Clinic module — optional practitioner profile, no login required)
   practitioner Practitioner?
@@ -166,8 +167,8 @@ model Course {
   priceSemiIndividual Int
   priceIndividual     Int
 
-  prerequisites String  @db.Text
-  description   String  @db.Text
+  prerequisites String   @db.Text
+  description   String   @db.Text
   highlights    String[] // Postgres text[]
   tag           String
   instructor    String
@@ -211,12 +212,12 @@ enum IntakeStatus {
 }
 
 model CourseIntake {
-  id       String       @id @default(cuid())
+  id       String @id @default(cuid())
   courseId String
-  course   Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  season   IntakeSeason
-  year     Int
+  season    IntakeSeason
+  year      Int
   startDate DateTime
   endDate   DateTime
   capacity  Int
@@ -277,8 +278,8 @@ model Enrollment {
   intakeId String?
   intake   CourseIntake? @relation(fields: [intakeId], references: [id], onDelete: SetNull)
 
-  pricingTier PricingTier      @default(group)
-  status      EnrollmentStatus @default(pending_payment)
+  pricingTier    PricingTier      @default(group)
+  status         EnrollmentStatus @default(pending_payment)
   // Price captured at enrollment time (source Course prices may later change).
   amountDueCents Int
 
@@ -313,7 +314,7 @@ enum PaymentProvider {
 }
 
 model Payment {
-  id           String @id @default(cuid())
+  id           String     @id @default(cuid())
   enrollmentId String
   enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 
@@ -346,7 +347,7 @@ enum AttendanceStatus {
 }
 
 model Attendance {
-  id        String @id @default(cuid())
+  id        String        @id @default(cuid())
   sessionId String
   session   CourseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
@@ -379,8 +380,8 @@ enum CertificateStatus {
 }
 
 model Certificate {
-  id           String @id @default(cuid())
-  enrollmentId String @unique
+  id           String     @id @default(cuid())
+  enrollmentId String     @unique
   enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 
   studentId String
@@ -473,10 +474,29 @@ model ContactMessage {
 
   status ContactMessageStatus @default(new)
 
+  replies ContactMessageReply[]
+
   createdAt DateTime @default(now())
 
   @@index([status])
   @@index([createdAt])
+}
+
+/// An email reply sent from /admin/messages. Recorded only after Resend
+/// accepted the email, so every row here was actually sent.
+model ContactMessageReply {
+  id               String         @id @default(cuid())
+  contactMessageId String
+  contactMessage   ContactMessage @relation(fields: [contactMessageId], references: [id], onDelete: Cascade)
+  body             String         @db.Text
+  locale           String         @default("en")
+  /// Resend's id for the delivered email (for support/debugging).
+  providerEmailId  String?
+  sentById         String?
+  sentBy           User?          @relation("ContactMessageReplySentBy", fields: [sentById], references: [id], onDelete: SetNull)
+  sentAt           DateTime       @default(now())
+
+  @@index([contactMessageId])
 }
 
 // ===========================================================================
@@ -503,9 +523,9 @@ model ContactMessage {
 // ---------------------------------------------------------------------------
 
 model Location {
-  id     String @id @default(cuid())
-  slug   String @unique
-  name   String
+  id   String @id @default(cuid())
+  slug String @unique
+  name String
 
   addressLine1 String
   city         String
@@ -519,9 +539,9 @@ model Location {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  practitioners          PractitionerLocation[]
-  availabilityRules      AvailabilityRule[]
-  appointments           Appointment[]
+  practitioners     PractitionerLocation[]
+  availabilityRules AvailabilityRule[]
+  appointments      Appointment[]
 
   @@index([isActive])
 }
@@ -557,11 +577,11 @@ model Practitioner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  locations               PractitionerLocation[]
-  services                PractitionerService[]
-  availabilityRules       AvailabilityRule[]
-  availabilityExceptions  AvailabilityException[]
-  appointments            Appointment[]
+  locations              PractitionerLocation[]
+  services               PractitionerService[]
+  availabilityRules      AvailabilityRule[]
+  availabilityExceptions AvailabilityException[]
+  appointments           Appointment[]
 
   @@index([isActive])
 }
@@ -652,7 +672,7 @@ model AvailabilityException {
   practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
 
   // Local calendar date; the time-of-day component is ignored.
-  date DateTime @db.Date
+  date DateTime                  @db.Date
   kind AvailabilityExceptionKind
 
   startMinute Int? // null + block = the whole day
@@ -720,7 +740,7 @@ model Appointment {
   clientLocale    String  @default("en")
 
   // Shown to the client; used for the public confirmation page lookup.
-  confirmationCode String @unique
+  confirmationCode  String @unique
   // Bearer token for the self-serve cancel link in the confirmation email.
   cancellationToken String @unique
 
@@ -781,8 +801,8 @@ model BookingPayment {
   amountCents Int
   currency    String @default("CAD")
 
-  status   PaymentStatus   @default(pending)
-  provider PaymentProvider @default(manual)
+  status      PaymentStatus   @default(pending)
+  provider    PaymentProvider @default(manual)
   // Square order id once an online flow exists; null for in-person payments.
   providerRef String?
 

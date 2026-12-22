@@ -15,6 +15,9 @@ export const EMAIL_COPY_FA: EmailCopy = {
     subject: "پیام شما دریافت شد",
     heading: "از تماس شما سپاسگزاریم",
     body: "پیام شما را دریافت کردیم و در اسرع وقت با شما تماس می‌گیریم.",
+    replySubject: "پاسخ به پیام شما به ProMassage",
+    replyHeading: "پاسخی به پیام شما",
+    replyFooter: "برای ادامهٔ گفتگو می‌توانید به همین ایمیل پاسخ دهید.",
   },
   booking: {
     confirmationSubject: (code) => `نوبت ماساژ شما تأیید شد (${code})`,

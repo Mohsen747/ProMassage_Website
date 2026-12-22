@@ -30,6 +30,11 @@ export function paragraph(text: string): string {
   return `<p style="margin:0 0 16px;line-height:1.6;">${escapeHtml(text)}</p>`;
 }
 
+/** Escaped free text that keeps the writer's line breaks. */
+export function preformattedText(text: string): string {
+  return `<p style="margin:0 0 16px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(text)}</p>`;
+}
+
 /** A two-column label/value table, escaped. */
 export function detailsTable(rows: Array<[string, string]>): string {
   const cells = rows

@@ -43,6 +43,18 @@ export interface ContactAcknowledgementArgs {
   locale: EmailLocale;
 }
 
+/** An admin's reply to a contact message, written in the admin panel. */
+export interface ContactReplyArgs {
+  to: string;
+  name: string;
+  locale: EmailLocale;
+  /**
+   * Plain text typed by the admin; escaped when rendered. Never the sender's
+   * original message, which is not quoted back (see emailPrivacy.test.ts).
+   */
+  replyText: string;
+}
+
 /**
  * Staff notice for a contact message. Deliberately has no `message` field: the
  * free text can hold anything (including health details), and email is not a
