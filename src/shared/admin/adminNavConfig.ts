@@ -21,7 +21,12 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   {
     heading: "Overview",
     collapsible: false,
-    links: [{ href: "/admin", label: "Dashboard" }],
+    // Messages serves both the academy and the clinic, so it sits at the top
+    // level and its unread badge stays visible when both groups are collapsed.
+    links: [
+      { href: "/admin", label: "Dashboard" },
+      { href: "/admin/messages", label: "Messages" },
+    ],
   },
   {
     heading: "Academy",
@@ -32,7 +37,6 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
       { href: "/admin/enrollments", label: "Enrollments" },
       { href: "/admin/payments", label: "Payments" },
       { href: "/admin/waitlist", label: "Waitlist" },
-      { href: "/admin/messages", label: "Messages" },
     ],
   },
   {

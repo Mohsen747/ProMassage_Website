@@ -17,8 +17,20 @@ describe("admin sidebar", () => {
     expect(ADMIN_NAV_GROUPS.find((group) => group.heading === "Overview")?.collapsible).toBe(false);
   });
 
+  it("puts Messages at the top level, right under Dashboard and in no group", () => {
+    const overview = ADMIN_NAV_GROUPS.find((group) => group.heading === "Overview");
+    expect(overview?.collapsible).toBe(false);
+    expect(overview?.links.map((link) => link.label)).toEqual(["Dashboard", "Messages"]);
+    const collapsibleHrefs = ADMIN_NAV_GROUPS.filter((group) => group.collapsible).flatMap((group) =>
+      group.links.map((link) => link.href)
+    );
+    expect(collapsibleHrefs).not.toContain("/admin/messages");
+  });
+
   it("opens the section of the current page", () => {
-    expect(findActiveGroupHeading("/admin/messages")).toBe("Academy");
+    expect(findActiveGroupHeading("/admin/messages")).toBeNull();
+    expect(findActiveGroupHeading("/admin/messages/m1")).toBeNull();
+    expect(findActiveGroupHeading("/admin/waitlist")).toBe("Academy");
     expect(findActiveGroupHeading("/admin/courses/c1/intakes")).toBe("Academy");
     expect(findActiveGroupHeading("/admin/clinic/practitioners/p1")).toBe("Services");
     expect(findActiveGroupHeading("/admin/health-forms/qr")).toBe("Services");
@@ -38,9 +50,15 @@ describe("admin sidebar", () => {
     expect(badgeCountFor("/admin/messages", { "/admin/messages": 3 })).toBe(3);
   });
 
-  it("sums a group's badges for its collapsed heading", () => {
+  it("keeps the unread badge off the collapsible group headings", () => {
+    // Messages is always visible, so its count is never folded into a group.
     const badges = { "/admin/messages": 4 };
-    expect(academy && groupBadgeCount(academy, badges)).toBe(4);
+    expect(academy && groupBadgeCount(academy, badges)).toBe(0);
     expect(services && groupBadgeCount(services, badges)).toBe(0);
+  });
+
+  it("still sums badges inside a group for its collapsed heading", () => {
+    const badges = { "/admin/waitlist": 2, "/admin/courses": 1 };
+    expect(academy && groupBadgeCount(academy, badges)).toBe(3);
   });
 });

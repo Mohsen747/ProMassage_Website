@@ -23,6 +23,9 @@ vi.mock("@/modules/clinic/services/cancellationService", () => ({
 vi.mock("@/i18n/requestLocale", () => ({ getRequestLocaleSafe: vi.fn() }));
 vi.mock("@/shared/auth/session", () => ({ requireRole: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// These tests cover the on-site booking flow itself, which is kept for when the
+// switch in config/booking.ts is turned back on; bookingDisabled.test.ts covers "off".
+vi.mock("@/config/booking", () => ({ isPointeClaireBookingEnabled: () => true }));
 
 import * as emailService from "@/modules/marketing/services/emailService";
 import * as appointmentService from "@/modules/clinic/services/appointmentService";

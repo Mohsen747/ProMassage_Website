@@ -71,3 +71,10 @@ export class InvalidStateError extends ClinicError {
     super(message, "INVALID_STATE");
   }
 }
+
+/** On-site booking is switched off (config/booking.ts); clients book on JaneApp. */
+export class OnlineBookingDisabledError extends ClinicError {
+  constructor() {
+    super("Online booking for Pointe-Claire is not available right now.", "BOOKING_DISABLED");
+  }
+}

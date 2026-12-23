@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import Button, { type ButtonSize, type ButtonVariant } from "@/components/ui/Button";
 import { useBookingSheet } from "@/components/booking/BookingSheetProvider";
+import { isPointeClaireBookingEnabled } from "@/config/booking";
+import { siteConfig } from "@/config/site";
 
 // Drop-in replacement for the `<Button href={siteConfig.ctas.bookingUrl}>` that
 // used to sit at every "Book Now" call site. Same props, same rendering — only
@@ -11,6 +13,10 @@ import { useBookingSheet } from "@/components/booking/BookingSheetProvider";
 //
 // JaneApp is still where Kirkland goes; that choice just moved one step later
 // (see BookingSheetContent).
+//
+// While on-site booking is switched off (config/booking.ts) the button is a
+// plain link to the Kirkland JaneApp page instead, opening in a new tab exactly
+// like the Kirkland choice in the sheet did, and no chooser is shown.
 
 interface BookNowButtonProps {
   children: ReactNode;
@@ -44,6 +50,37 @@ export default function BookNowButton({
   onClickBefore,
 }: BookNowButtonProps) {
   const { open } = useBookingSheet();
+
+  if (!isPointeClaireBookingEnabled()) {
+    const janeAppUrl = siteConfig.ctas.bookingUrl;
+    if (unstyled) {
+      return (
+        <a
+          href={janeAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClickBefore}
+          className={className}
+          aria-label={ariaLabel}
+        >
+          {children}
+        </a>
+      );
+    }
+    return (
+      <Button
+        href={janeAppUrl}
+        target="_blank"
+        variant={variant}
+        size={size}
+        className={className}
+        fullWidth={fullWidth}
+        onClick={onClickBefore}
+      >
+        {children}
+      </Button>
+    );
+  }
 
   const handleClick = (): void => {
     onClickBefore?.();
