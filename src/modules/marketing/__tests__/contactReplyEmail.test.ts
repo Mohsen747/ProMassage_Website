@@ -41,14 +41,20 @@ describe("renderContactReply", () => {
 });
 
 describe("sendContactReply", () => {
-  it("sends to the sender with Reply-To set to the clinic inbox", async () => {
-    const result = await sendContactReply({ to: "ada@example.test", name: "Ada", locale: "en", replyText: "Hi" });
+  it("sends with the conversation's Reply-To and a BCC to the clinic inbox", async () => {
+    const result = await sendContactReply({
+      to: "ada@example.test",
+      replyTo: "reply+abc@reply.promassages.ca",
+      name: "Ada",
+      locale: "en",
+      replyText: "Hi",
+    });
 
     expect(CONTACT_REPLY_TO_EMAIL).toBe("promassageac@gmail.com");
     expect(sendEmail).toHaveBeenCalledWith(
       "ada@example.test",
       expect.objectContaining({ subject: expect.any(String) }),
-      { replyTo: "promassageac@gmail.com" }
+      { replyTo: "reply+abc@reply.promassages.ca", bcc: "promassageac@gmail.com" }
     );
     expect(result).toEqual({ id: "email_1" });
   });
@@ -57,7 +63,7 @@ describe("sendContactReply", () => {
     vi.mocked(sendEmail).mockRejectedValue(new Error("Resend send failed"));
 
     await expect(
-      sendContactReply({ to: "ada@example.test", name: "Ada", locale: "en", replyText: "Hi" })
+      sendContactReply({ to: "ada@example.test", replyTo: "x@y.test", name: "Ada", locale: "en", replyText: "Hi" })
     ).rejects.toThrow();
   });
 });

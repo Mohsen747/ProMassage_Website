@@ -476,10 +476,48 @@ model ContactMessage {
 
   replies ContactMessageReply[]
 
+  // Mailbox (additive, 2026-12): read state stays in `status` ("new" = unread)
+  // so code deployed before the mailbox keeps working on the same database.
+  /// Unguessable token in the Reply-To address (reply+<token>@INBOUND_REPLY_DOMAIN).
+  replyToken     String?                 @unique
+  starredAt      DateTime?
+  trashedAt      DateTime?
+  inboundReplies ContactMessageInbound[]
+  draft          ContactMessageDraft?
+
   createdAt DateTime @default(now())
 
   @@index([status])
   @@index([createdAt])
+}
+
+/// A customer's email reply received through the Resend inbound webhook.
+model ContactMessageInbound {
+  id               String         @id @default(cuid())
+  contactMessageId String
+  contactMessage   ContactMessage @relation(fields: [contactMessageId], references: [id], onDelete: Cascade)
+  /// Resend's received-email id; unique so a retried webhook is stored once.
+  providerEmailId  String         @unique
+  fromEmail        String
+  fromName         String?
+  subject          String
+  /// Plain-text body (full, including any quoted history).
+  text             String         @db.Text
+  receivedAt       DateTime
+  createdAt        DateTime       @default(now())
+
+  @@index([contactMessageId])
+}
+
+/// One unsent reply per conversation (the Drafts folder).
+model ContactMessageDraft {
+  id               String         @id @default(cuid())
+  contactMessageId String         @unique
+  contactMessage   ContactMessage @relation(fields: [contactMessageId], references: [id], onDelete: Cascade)
+  body             String         @db.Text
+  locale           String         @default("en")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 }
 
 /// An email reply sent from /admin/messages. Recorded only after Resend

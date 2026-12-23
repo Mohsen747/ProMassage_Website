@@ -1,4 +1,10 @@
-import { sendEmail } from "@/modules/marketing/server/email/resendClient";
+import {
+  forwardReceivedEmail,
+  getReceivedEmail,
+  sendEmail,
+  verifyWebhook,
+  type WebhookSignatureHeaders,
+} from "@/modules/marketing/server/email/resendClient";
 import {
   CONTACT_REPLY_TO_EMAIL,
   getEmailConfigStatus,
@@ -26,6 +32,8 @@ import type {
   EmailDeliveryOutcome,
   EnrollmentConfirmationArgs,
   PasswordResetEmailArgs,
+  ReceivedEmail,
+  ReceivedEmailEvent,
   SendEmailResult,
   TherapistBookingAlertArgs,
   TherapistCancellationArgs,
@@ -59,9 +67,10 @@ export function canSendEmail(): boolean {
  */
 export async function sendContactReply({
   to,
+  replyTo,
   ...args
 }: ContactReplyArgs): Promise<SendEmailResult> {
-  return sendEmail(to, renderContactReply(args), { replyTo: CONTACT_REPLY_TO_EMAIL });
+  return sendEmail(to, renderContactReply(args), { replyTo, bcc: CONTACT_REPLY_TO_EMAIL });
 }
 
 function adminInbox(): string | null {
@@ -70,9 +79,12 @@ function adminInbox(): string | null {
 
 export async function sendContactAcknowledgement({
   to,
+  replyTo,
   ...args
 }: ContactAcknowledgementArgs): Promise<EmailDeliveryOutcome> {
-  return deliverSafely("contact.acknowledgement", to, () => renderContactAcknowledgement(args));
+  return deliverSafely("contact.acknowledgement", to, () => renderContactAcknowledgement(args), {
+    replyTo,
+  });
 }
 
 export async function sendContactAdminNotice(
@@ -114,4 +126,31 @@ export async function sendEnrollmentConfirmation({
   ...args
 }: EnrollmentConfirmationArgs): Promise<EmailDeliveryOutcome> {
   return deliverSafely("enrollment.confirmation", to, () => renderEnrollmentConfirmation(args));
+}
+
+// ── Inbound email (customer replies) ────────────────────────────────────────
+
+/** Signature-checked webhook event; throws when the signature is invalid. */
+export function verifyInboundWebhook(
+  payload: string,
+  headers: WebhookSignatureHeaders,
+  webhookSecret: string
+): ReceivedEmailEvent | { type: string } {
+  return verifyWebhook(payload, headers, webhookSecret);
+}
+
+export async function fetchReceivedEmail(emailId: string): Promise<ReceivedEmail> {
+  return getReceivedEmail(emailId);
+}
+
+/** Forward an untouched copy of a received email to the clinic inbox. */
+export async function forwardReceivedEmailCopy(emailId: string): Promise<EmailDeliveryOutcome> {
+  try {
+    await forwardReceivedEmail(emailId, CONTACT_REPLY_TO_EMAIL);
+    return "sent";
+  } catch (error) {
+    const kind = error instanceof Error ? error.name : "UnknownError";
+    console.error(`[email] inbound.forwardCopy: failed (${kind})`);
+    return "failed";
+  }
 }

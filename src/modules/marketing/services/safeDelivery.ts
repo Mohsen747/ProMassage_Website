@@ -1,4 +1,4 @@
-import { sendEmail } from "@/modules/marketing/server/email/resendClient";
+import { sendEmail, type SendEmailOptions } from "@/modules/marketing/server/email/resendClient";
 import { getEmailConfigStatus } from "@/modules/marketing/server/email/emailConfig";
 import type { EmailContent, EmailDeliveryOutcome } from "@/modules/marketing/types/email";
 
@@ -13,7 +13,8 @@ import type { EmailContent, EmailDeliveryOutcome } from "@/modules/marketing/typ
 export async function deliverSafely(
   label: string,
   to: string | null,
-  render: () => EmailContent
+  render: () => EmailContent,
+  options: SendEmailOptions = {}
 ): Promise<EmailDeliveryOutcome> {
   if (!getEmailConfigStatus().canSend) {
     console.warn(`[email] ${label}: skipped (RESEND_API_KEY / EMAIL_FROM not set)`);
@@ -25,7 +26,7 @@ export async function deliverSafely(
   }
 
   try {
-    await sendEmail(to, render());
+    await sendEmail(to, render(), options);
     return "sent";
   } catch (error) {
     const kind = error instanceof Error ? error.name : "UnknownError";

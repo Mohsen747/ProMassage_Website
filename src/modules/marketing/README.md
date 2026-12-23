@@ -36,7 +36,8 @@ enrollment confirmation), `modules/clinic` (booking emails) and `modules/crm`
 |---------|----|----------|----------|
 | Contact form saved | sender | page language (en/fr/fa) | `sendContactAcknowledgement` |
 | Contact form saved | `ADMIN_NOTIFICATION_EMAIL` | English | `sendContactAdminNotice` |
-| Admin replies in `/admin/messages` | sender | chosen by admin (en/fr/fa) | `sendContactReply` (throws on failure; Reply-To `CONTACT_REPLY_TO_EMAIL`) |
+| Admin replies in `/admin/messages` | sender (BCC clinic inbox) | chosen by admin (en/fr/fa) | `sendContactReply` (throws on failure; Reply-To = the conversation's inbound address) |
+| Customer email reply received | clinic inbox | unchanged | `forwardReceivedEmailCopy` (passthrough forward) |
 | Booking confirmed | client | booking language (`Appointment.clientLocale`) | `sendBookingConfirmation` (includes cancel link) |
 | Booking confirmed | therapist (`Practitioner.email`) | English | `sendTherapistBookingAlert` |
 | Booking cancelled (self-serve or admin) | client | booking language | `sendBookingCancellation` |

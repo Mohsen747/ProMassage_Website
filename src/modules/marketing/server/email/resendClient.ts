@@ -1,5 +1,10 @@
 import { Resend } from "resend";
-import type { EmailContent, SendEmailResult } from "@/modules/marketing/types/email";
+import type {
+  EmailContent,
+  ReceivedEmail,
+  ReceivedEmailEvent,
+  SendEmailResult,
+} from "@/modules/marketing/types/email";
 
 // Transactional email transport (Resend). Nothing outside this file imports the
 // Resend SDK, so swapping providers stays contained here — the same boundary the
@@ -30,6 +35,8 @@ function getFrom(): string {
 export interface SendEmailOptions {
   /** Where the recipient's "Reply" goes, when it should not be EMAIL_FROM. */
   replyTo?: string;
+  /** Hidden copy, e.g. the clinic inbox keeping a record of admin replies. */
+  bcc?: string;
 }
 
 /** Deliver an already-rendered email to one recipient. */
@@ -44,6 +51,7 @@ export async function sendEmail(
     subject: content.subject,
     html: content.html,
     ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+    ...(options.bcc ? { bcc: options.bcc } : {}),
   });
 
   if (error) {
@@ -53,5 +61,66 @@ export async function sendEmail(
   if (!data) {
     throw new Error("Resend send returned no data.");
   }
+  return { id: data.id };
+}
+
+/** Raw Svix headers Resend signs every webhook with. */
+export interface WebhookSignatureHeaders {
+  id: string;
+  timestamp: string;
+  signature: string;
+}
+
+/**
+ * Verify a Resend webhook against its signing secret and return the event.
+ * `payload` must be the raw request body text. Throws if the signature is
+ * missing, wrong or too old.
+ */
+export function verifyWebhook(
+  payload: string,
+  headers: WebhookSignatureHeaders,
+  webhookSecret: string
+): ReceivedEmailEvent | { type: string } {
+  const event = getClient().webhooks.verify({ payload, headers, webhookSecret });
+  if (event.type !== "email.received") return { type: event.type };
+  return {
+    type: "email.received",
+    emailId: event.data.email_id,
+    to: event.data.to ?? [],
+    receivedFor: "received_for" in event.data && Array.isArray(event.data.received_for)
+      ? event.data.received_for
+      : [],
+  };
+}
+
+/** Full content of a received email (the webhook carries metadata only). */
+export async function getReceivedEmail(emailId: string): Promise<ReceivedEmail> {
+  const { data, error } = await getClient().emails.receiving.get(emailId);
+  if (error) {
+    throw new Error(`Resend receiving get failed: ${error.name} — ${error.message}`);
+  }
+  if (!data) throw new Error("Resend receiving get returned no data.");
+  return {
+    id: data.id,
+    from: data.from,
+    to: data.to ?? [],
+    receivedFor: data.received_for ?? [],
+    subject: data.subject ?? "",
+    text: data.text,
+    html: data.html,
+    createdAt: new Date(data.created_at),
+  };
+}
+
+/** Forward a received email unchanged (passthrough) to another inbox. */
+export async function forwardReceivedEmail(emailId: string, to: string): Promise<SendEmailResult> {
+  const { data, error } = await getClient().emails.receiving.forward(
+    { emailId, to, from: getFrom() },
+    { idempotencyKey: `forward-${emailId}` }
+  );
+  if (error) {
+    throw new Error(`Resend forward failed: ${error.name} — ${error.message}`);
+  }
+  if (!data) throw new Error("Resend forward returned no data.");
   return { id: data.id };
 }

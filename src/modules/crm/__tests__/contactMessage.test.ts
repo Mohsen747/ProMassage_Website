@@ -32,17 +32,25 @@ const FORM = {
   message: "Do you offer gift cards?",
 };
 
-const SAVED = {
+const TOKEN = "0123456789abcdef0123456789abcdef";
+
+const SAVED: ContactMessage = {
   id: "msg_1",
   ...FORM,
   status: "new",
   createdAt: new Date(0),
+  replyToken: TOKEN,
+  starredAt: null,
+  trashedAt: null,
   replies: [],
-} as ContactMessage;
+  inboundReplies: [],
+  draft: null,
+};
 
 beforeEach(() => {
   publicFormLimiter.reset();
   vi.resetAllMocks();
+  vi.unstubAllEnvs();
   vi.mocked(contactMessageRepository.createContactMessage).mockResolvedValue(SAVED);
   vi.mocked(getRequestLocaleSafe).mockResolvedValue("fr");
   vi.mocked(emailService.sendContactAcknowledgement).mockResolvedValue("sent");
@@ -54,8 +62,14 @@ describe("submitContactMessageAction", () => {
     const result = await submitContactMessageAction({ ...FORM, ...HUMAN });
 
     expect(result).toEqual({ ok: true, data: { id: "msg_1" } });
+    // Each new conversation gets its own unguessable reply token.
+    expect(contactMessageRepository.createContactMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ replyToken: expect.stringMatching(/^[0-9a-f]{32}$/) })
+    );
     expect(emailService.sendContactAcknowledgement).toHaveBeenCalledWith({
       to: "ada@example.test",
+      // Inbound email not configured in this test: falls back to the clinic inbox.
+      replyTo: "promassageac@gmail.com",
       name: "Ada Lovelace",
       locale: "fr",
     });
@@ -68,6 +82,14 @@ describe("submitContactMessageAction", () => {
     });
     expect(JSON.stringify(vi.mocked(emailService.sendContactAdminNotice).mock.calls[0][0])).not.toContain(
       FORM.message
+    );
+  });
+
+  it("uses the conversation's inbound address as Reply-To once inbound email is set up", async () => {
+    vi.stubEnv("INBOUND_REPLY_DOMAIN", "Reply.Promassages.ca");
+    await submitContactMessageAction({ ...FORM, ...HUMAN });
+    expect(emailService.sendContactAcknowledgement).toHaveBeenCalledWith(
+      expect.objectContaining({ replyTo: `reply+${TOKEN}@reply.promassages.ca` })
     );
   });
 

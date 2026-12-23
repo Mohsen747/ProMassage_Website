@@ -50,6 +50,8 @@ export default function AdminNavSection({
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
+            width={14}
+            height={14}
             className={`h-3.5 w-3.5 shrink-0 text-brand-spa transition-transform duration-200 rtl:-scale-x-100 ${open ? "rotate-90" : ""}`}
           >
             <path d="M7 5l6 5-6 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

@@ -10,8 +10,6 @@ export const contactMessageFormSchema = z.object({
   message: z.string().trim().min(1).max(2000),
 });
 
-export const contactMessageStatusSchema = z.enum(["new", "read", "responded"]);
-
 /** Admin reply from /admin/messages. `locale` picks the email's greeting/footer language. */
 export const contactMessageReplySchema = z.object({
   messageId: z.string().trim().min(1).max(64),
@@ -20,5 +18,4 @@ export const contactMessageReplySchema = z.object({
 });
 
 export type ContactMessageFormInput = z.infer<typeof contactMessageFormSchema>;
-export type ContactMessageStatusInput = z.infer<typeof contactMessageStatusSchema>;
 export type ContactMessageReplyInput = z.infer<typeof contactMessageReplySchema>;

@@ -6,6 +6,11 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    // Modules and shared UI carry their own classes (admin sidebar, badges,
+    // module components). Without these paths Tailwind drops those classes
+    // from the production CSS.
+    "./src/modules/**/*.{ts,tsx}",
+    "./src/shared/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {

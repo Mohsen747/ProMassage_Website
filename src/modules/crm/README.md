@@ -4,10 +4,21 @@ Owns **lead capture and manual follow-up** — the two places a stranger's conta
 details enter the system:
 
 - **`Waitlist`** — program interest submitted from `/academy/schedule`, worked in `/admin/waitlist`
-- **`ContactMessage`** — the public `/contact` form, worked in `/admin/messages`.
-  Admins reply by email from each message (`replyToContactMessage`): the email
-  is sent first (Reply-To `promassageac@gmail.com`), and only once Resend accepts
-  it is a `ContactMessageReply` row stored and the message set to `responded`.
+- **`ContactMessage`** — one conversation, started by the public `/contact` form
+  (or by an email that matches no conversation), worked in the `/admin/messages`
+  mailbox (Inbox, Sent, Drafts, Important, Trash). See
+  `docs/contact-mailbox-setup.md` for the inbound-email setup.
+  - Read state is the existing `status` column ("new" = unread), so code from
+    before the mailbox keeps working on the same database: opening marks read,
+    replying marks responded, a customer's emailed reply marks it new again.
+  - Admin replies (`replyToContactMessage`) are emailed first and stored as
+    `ContactMessageReply` only once Resend accepts them. Reply-To is
+    `reply+<replyToken>@INBOUND_REPLY_DOMAIN` (fallback: the clinic inbox);
+    every reply is BCC'd to `promassageac@gmail.com`.
+  - Customer replies arrive through `POST /api/email/inbound`
+    (`inboundEmailService`): Svix signature verified on the raw body, stored
+    once per Resend id as `ContactMessageInbound`, forwarded to the clinic inbox.
+  - `ContactMessageDraft` holds one autosaved draft per conversation.
 
 Assembled from two previously split locations: `Waitlist` logic lived inside
 `modules/academy/`, `ContactMessage` logic lived in `shared/contact/`. Both are
