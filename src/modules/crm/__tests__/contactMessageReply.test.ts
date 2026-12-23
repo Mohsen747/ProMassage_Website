@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/modules/crm/repositories/contactMessageRepository", () => ({
   findContactMessageById: vi.fn(),
+  setReplyTokenIfMissing: vi.fn(),
   recordReply: vi.fn(),
 }));
 vi.mock("@/modules/marketing/services/emailService", () => ({
@@ -31,7 +32,12 @@ const MESSAGE: ContactMessage = {
   message: "Do you offer gift cards?",
   status: "new",
   createdAt: new Date(0),
+  replyToken: "0123456789abcdef0123456789abcdef",
+  starredAt: null,
+  trashedAt: null,
   replies: [],
+  inboundReplies: [],
+  draft: null,
 };
 
 const ADMIN = { id: "admin_1", role: "admin" } as SessionUser;
@@ -39,6 +45,8 @@ const INPUT = { messageId: "msg_1", body: "Yes, at the front desk.", locale: "fr
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.unstubAllEnvs();
+  vi.stubEnv("INBOUND_REPLY_DOMAIN", "reply.promassages.ca");
   vi.mocked(requireRole).mockResolvedValue(ADMIN);
   vi.mocked(contactMessageRepository.findContactMessageById).mockResolvedValue(MESSAGE);
   vi.mocked(emailService.canSendEmail).mockReturnValue(true);
@@ -57,6 +65,7 @@ describe("replyToContactMessageAction", () => {
     expect(requireRole).toHaveBeenCalledWith("admin");
     expect(emailService.sendContactReply).toHaveBeenCalledWith({
       to: "ada@example.test",
+      replyTo: "reply+0123456789abcdef0123456789abcdef@reply.promassages.ca",
       name: "Ada Lovelace",
       locale: "fr",
       replyText: "Yes, at the front desk.",
@@ -69,7 +78,22 @@ describe("replyToContactMessageAction", () => {
       sentById: "admin_1",
     });
     expect(result.ok && result.data.status).toBe("responded");
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/messages");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/messages", "layout");
+  });
+
+  it("gives a conversation from before the mailbox a token before replying", async () => {
+    vi.mocked(contactMessageRepository.findContactMessageById).mockResolvedValue({ ...MESSAGE, replyToken: null });
+    vi.mocked(contactMessageRepository.setReplyTokenIfMissing).mockResolvedValue("ffffffffffffffffffffffffffffffff");
+
+    await replyToContactMessageAction(INPUT);
+
+    expect(contactMessageRepository.setReplyTokenIfMissing).toHaveBeenCalledWith(
+      "msg_1",
+      expect.stringMatching(/^[0-9a-f]{32}$/)
+    );
+    expect(emailService.sendContactReply).toHaveBeenCalledWith(
+      expect.objectContaining({ replyTo: "reply+ffffffffffffffffffffffffffffffff@reply.promassages.ca" })
+    );
   });
 
   it("refuses non-admins before doing anything", async () => {

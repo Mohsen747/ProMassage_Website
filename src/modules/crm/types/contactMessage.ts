@@ -8,6 +8,26 @@ export interface ContactMessageReply {
   sentAt: Date;
 }
 
+/** A customer's email reply received through the inbound webhook. */
+export interface ContactMessageInbound {
+  id: string;
+  fromEmail: string;
+  fromName: string | null;
+  subject: string;
+  text: string;
+  receivedAt: Date;
+}
+
+export interface ContactMessageDraft {
+  body: string;
+  locale: string;
+  updatedAt: Date;
+}
+
+/**
+ * One contact conversation. `status` is the read state ("new" = unread) and is
+ * shared with code deployed before the mailbox, which reads the same column.
+ */
 export interface ContactMessage {
   id: string;
   name: string;
@@ -16,6 +36,12 @@ export interface ContactMessage {
   message: string;
   status: ContactMessageStatus;
   createdAt: Date;
-  /** Oldest first. Empty for a message nobody has replied to from the panel. */
+  replyToken: string | null;
+  starredAt: Date | null;
+  trashedAt: Date | null;
+  /** Oldest first. */
   replies: ContactMessageReply[];
+  /** Oldest first. */
+  inboundReplies: ContactMessageInbound[];
+  draft: ContactMessageDraft | null;
 }

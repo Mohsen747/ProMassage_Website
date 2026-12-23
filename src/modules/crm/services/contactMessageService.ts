@@ -1,4 +1,4 @@
-import type { ContactMessage, ContactMessageStatus } from "@/modules/crm/types/contactMessage";
+import type { ContactMessage } from "@/modules/crm/types/contactMessage";
 import type {
   ContactMessageFormInput,
   ContactMessageReplyInput,
@@ -10,14 +10,16 @@ import {
 } from "@/modules/crm/constants/errors";
 import * as contactMessageRepository from "@/modules/crm/repositories/contactMessageRepository";
 import * as emailService from "@/modules/marketing/services/emailService";
+import { contactReplyAddress } from "@/modules/marketing/server/email/emailConfig";
 import { toEmailLocale } from "@/modules/marketing/types/email";
 import { getLocalizedSiteUrl } from "@/lib/siteUrl";
+import { newReplyToken } from "@/modules/crm/utils/replyToken";
 
-// Contact-message logic. The message is persisted first (the admin inbox is the
-// source of truth); then an acknowledgement goes to the sender in the page
+// Contact-message logic. The message is persisted first (the admin mailbox is
+// the source of truth); then an acknowledgement goes to the sender in the page
 // language and a notice goes to ADMIN_NOTIFICATION_EMAIL. Both emails are
-// best-effort and never fail the submission. The admin replies from
-// /admin/messages (`replyToContactMessage`); Reply-To is the clinic inbox.
+// best-effort and never fail the submission. Every email the sender gets has
+// this conversation's Reply-To, so their answer lands back in the thread.
 
 export async function submitContactMessage(
   form: ContactMessageFormInput,
@@ -28,11 +30,13 @@ export async function submitContactMessage(
     email: form.email,
     phone: form.phone,
     message: form.message,
+    replyToken: newReplyToken(),
   });
 
   await Promise.all([
     emailService.sendContactAcknowledgement({
       to: message.email,
+      replyTo: contactReplyAddress(message.replyToken),
       name: message.name,
       locale: toEmailLocale(locale),
     }),
@@ -47,17 +51,6 @@ export async function submitContactMessage(
   return message;
 }
 
-export async function listContactMessages(): Promise<ContactMessage[]> {
-  return contactMessageRepository.findAllContactMessages();
-}
-
-export async function setContactMessageStatus(
-  id: string,
-  status: ContactMessageStatus
-): Promise<ContactMessage> {
-  return contactMessageRepository.updateContactMessageStatus(id, status);
-}
-
 export async function countNewContactMessages(): Promise<number> {
   return contactMessageRepository.countNew();
 }
@@ -65,7 +58,7 @@ export async function countNewContactMessages(): Promise<number> {
 /**
  * Email an admin's reply to the sender, then record it and mark the message
  * responded. The email goes first and must succeed: a reply is stored only if
- * Resend accepted it, so the inbox never claims a reply that was not sent.
+ * Resend accepted it, so the mailbox never claims a reply that was not sent.
  */
 export async function replyToContactMessage(
   input: ContactMessageReplyInput,
@@ -75,10 +68,16 @@ export async function replyToContactMessage(
   if (!message) throw new ContactMessageNotFoundError();
   if (!emailService.canSendEmail()) throw new EmailNotConfiguredError();
 
+  // Conversations created by code from before the mailbox have no token yet.
+  const replyToken =
+    message.replyToken ??
+    (await contactMessageRepository.setReplyTokenIfMissing(message.id, newReplyToken()));
+
   let providerEmailId: string;
   try {
     const sent = await emailService.sendContactReply({
       to: message.email,
+      replyTo: contactReplyAddress(replyToken),
       name: message.name,
       locale: input.locale,
       replyText: input.body,

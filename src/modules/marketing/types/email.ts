@@ -5,6 +5,28 @@ export interface SendEmailResult {
   id: string;
 }
 
+/** A received email, fetched after the inbound webhook (provider-independent). */
+export interface ReceivedEmail {
+  id: string;
+  /** Raw From header, e.g. "Ada Lovelace <ada@example.test>". */
+  from: string;
+  to: string[];
+  /** Addresses on our receiving domain this copy was delivered for. */
+  receivedFor: string[];
+  subject: string;
+  text: string | null;
+  html: string | null;
+  createdAt: Date;
+}
+
+/** The only webhook event the mailbox acts on, already signature-checked. */
+export interface ReceivedEmailEvent {
+  type: "email.received";
+  emailId: string;
+  to: string[];
+  receivedFor: string[];
+}
+
 /** A rendered email — subject + body, with no recipient or provider detail. */
 export interface EmailContent {
   subject: string;
@@ -39,6 +61,8 @@ export type EmailDeliveryOutcome =
 
 export interface ContactAcknowledgementArgs {
   to: string;
+  /** Optional Reply-To so a reply to the acknowledgement joins the thread. */
+  replyTo?: string;
   name: string;
   locale: EmailLocale;
 }
@@ -46,6 +70,8 @@ export interface ContactAcknowledgementArgs {
 /** An admin's reply to a contact message, written in the admin panel. */
 export interface ContactReplyArgs {
   to: string;
+  /** Reply-To for this conversation (its inbound address, or the clinic inbox). */
+  replyTo: string;
   name: string;
   locale: EmailLocale;
   /**

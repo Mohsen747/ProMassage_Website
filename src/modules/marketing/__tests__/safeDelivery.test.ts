@@ -66,7 +66,7 @@ describe("deliverSafely", () => {
     configure({ RESEND_API_KEY: "re_test", EMAIL_FROM: "x@example.test" });
     vi.mocked(sendEmail).mockResolvedValue({ id: "em_1" });
     await expect(deliverSafely("test.label", RECIPIENT, () => CONTENT)).resolves.toBe("sent");
-    expect(sendEmail).toHaveBeenCalledWith(RECIPIENT, CONTENT);
+    expect(sendEmail).toHaveBeenCalledWith(RECIPIENT, CONTENT, {});
   });
 
   it("turns a provider error into 'failed' without throwing or leaking details", async () => {

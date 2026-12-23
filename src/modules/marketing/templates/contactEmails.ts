@@ -19,7 +19,7 @@ import {
 export function renderContactAcknowledgement({
   name,
   locale,
-}: Omit<ContactAcknowledgementArgs, "to">): EmailContent {
+}: Omit<ContactAcknowledgementArgs, "to" | "replyTo">): EmailContent {
   const copy = getEmailCopy(locale);
   return {
     subject: copy.contact.subject,
@@ -71,7 +71,7 @@ export function renderContactReply({
   name,
   locale,
   replyText,
-}: Omit<ContactReplyArgs, "to">): EmailContent {
+}: Omit<ContactReplyArgs, "to" | "replyTo">): EmailContent {
   const copy = getEmailCopy(locale);
   return {
     subject: copy.contact.replySubject,
