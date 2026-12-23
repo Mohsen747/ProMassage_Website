@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import BottomSheet from "@/components/ui/BottomSheet";
 import BookingSheetContent from "@/modules/clinic/components/BookingSheetContent";
+import { isPointeClaireBookingEnabled } from "@/config/booking";
 
 // One booking sheet for the whole site, mounted once in the locale layout.
 // Every "Book Now" trigger — navbar, hero, footer, service cards, page CTAs —
@@ -68,19 +69,22 @@ export default function BookingSheetProvider({ children }: { children: ReactNode
   return (
     <BookingSheetContext.Provider value={{ open }}>
       {children}
-      <BottomSheet
-        open={isOpen}
-        onClose={close}
-        labelledBy={HEADING_ID}
-        closeLabel={t("close")}
-      >
-        <BookingSheetContent
-          headingId={HEADING_ID}
+      {/* Not mounted while on-site booking is off: Book Now links to JaneApp. */}
+      {isPointeClaireBookingEnabled() ? (
+        <BottomSheet
           open={isOpen}
           onClose={close}
-          onBusyChange={setBusy}
-        />
-      </BottomSheet>
+          labelledBy={HEADING_ID}
+          closeLabel={t("close")}
+        >
+          <BookingSheetContent
+            headingId={HEADING_ID}
+            open={isOpen}
+            onClose={close}
+            onBusyChange={setBusy}
+          />
+        </BottomSheet>
+      ) : null}
     </BookingSheetContext.Provider>
   );
 }

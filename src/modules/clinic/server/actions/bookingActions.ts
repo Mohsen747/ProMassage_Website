@@ -14,6 +14,14 @@ import { runAction, type ActionResult } from "@/shared/actions/actionResult";
 import { getRequestLocaleSafe } from "@/i18n/requestLocale";
 import { runPublicAction } from "@/shared/abuse/publicAction";
 import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
+import { isPointeClaireBookingEnabled } from "@/config/booking";
+import { OnlineBookingDisabledError } from "@/modules/clinic/constants/errors";
+
+/** Shared refusal while on-site booking is off (config/booking.ts). */
+function bookingDisabledResult(): ActionResult<never> {
+  const error = new OnlineBookingDisabledError();
+  return { ok: false, error: error.message, code: error.code };
+}
 
 // Public, guest-facing booking API for the Hymus location. No session is read
 // anywhere in this file — clinic booking is deliberately guest-only (README),
@@ -35,6 +43,8 @@ import { SUBMISSION_POLICIES } from "@/shared/abuse/submissionPolicies";
 export async function submitBookingAction(
   input: unknown
 ): Promise<ActionResult<BookingConfirmation>> {
+  // Checked before validation and rate limiting: nothing is read or counted.
+  if (!isPointeClaireBookingEnabled()) return bookingDisabledResult();
   return runPublicAction({
     policy: SUBMISSION_POLICIES.booking,
     schema: bookAppointmentSchema,
@@ -71,6 +81,7 @@ export async function lookupBookingAction(
 export async function getBookableSlotsAction(
   input: unknown
 ): Promise<ActionResult<BookableSlot[]>> {
+  if (!isPointeClaireBookingEnabled()) return bookingDisabledResult();
   return runAction({
     schema: slotQuerySchema,
     input,

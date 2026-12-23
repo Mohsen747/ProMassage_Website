@@ -1,5 +1,11 @@
 # Clinic module
 
+> **Currently switched off.** `POINTE_CLAIRE_ONLINE_BOOKING_ENABLED` in
+> `src/config/booking.ts` is `false`. Every Book Now button links straight to the
+> Kirkland JaneApp page, `/book` redirects there, and the public booking actions
+> refuse requests. Confirmation, cancellation and every admin page still work.
+> Set the flag to `true` to restore on-site booking; nothing was deleted.
+
 Owns the **massage side of the business** — services, pricing, and, as of the
 Clinic Booking v0 work, **in-house appointment booking**.
 

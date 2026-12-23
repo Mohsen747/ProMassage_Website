@@ -9,6 +9,9 @@ vi.mock("next/headers", () => ({
   headers: () => ({ get: (name: string) => requestHeaders.get(name) ?? null }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// These tests cover the on-site booking flow itself, which is kept for when the
+// switch in config/booking.ts is turned back on; bookingDisabled.test.ts covers "off".
+vi.mock("@/config/booking", () => ({ isPointeClaireBookingEnabled: () => true }));
 vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => "fr"),
   getTranslations: vi.fn(async () => (key: string) => `fr:formGuard.${key}`),

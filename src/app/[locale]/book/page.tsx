@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { isPointeClaireBookingEnabled } from "@/config/booking";
+import { siteConfig } from "@/config/site";
 import ClinicPageHeader from "@/components/layout/ClinicPageHeader";
 import BookingFlow from "@/modules/clinic/components/BookingFlow";
 import * as clinicDirectoryService from "@/modules/clinic/services/clinicDirectoryService";
@@ -24,6 +27,9 @@ export const metadata: Metadata = {
 };
 
 export default async function BookPage() {
+  // On-site booking switched off (config/booking.ts): send visitors to JaneApp.
+  if (!isPointeClaireBookingEnabled()) redirect(siteConfig.ctas.bookingUrl);
+
   let directory: BookingDirectory | null = null;
 
   // A missing location row or a database outage is an infrastructure problem,
